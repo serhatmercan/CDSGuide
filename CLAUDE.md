@@ -1,6 +1,9 @@
 # CLAUDE.md — CDSGuide
 
 Coding rules: docs/CDS-Development-Rules.md (planned; until it exists, follow the existing chapters).
+ABAP code follows ABAPGuide's docs/ABAP-Development-Rules.md
+(https://github.com/serhatmercan/ABAPGuide/blob/master/docs/ABAP-Development-Rules.md);
+cite rules by number.
 
 ## Purpose and scope
 - Practical ABAP CDS reference covering both generations: classic
@@ -71,13 +74,9 @@ Coding rules: docs/CDS-Development-Rules.md (planned; until it exists, follow th
   the chapter pass.
 - View-entity element aliases are CamelCase (`matnr as Material`). Mark
   key elements with `key`.
-- ABAP naming follows SAP's Clean ABAP style guide: descriptive names
-  without type or scope prefixes (`sales_orders`, not `lt_vbak`).
-  Exceptions: names fixed by a signature you do not own (SEGW-generated
-  methods and types, BAPI and function module interfaces, inherited or
-  interface methods) stay as they are. Existing examples are migrated in
-  the planned chapter pass; legacy-labelled examples keep their construct
-  but use current naming.
+- ABAP naming per ABAPGuide Rules 2.1–2.6. Existing examples are
+  migrated in the planned chapter pass; legacy-labelled examples keep
+  their construct but use current naming.
 - A security-relevant read (`WITH PRIVILEGED ACCESS`, generated SQL view)
   is always shown next to the access-controlled alternative.
 
