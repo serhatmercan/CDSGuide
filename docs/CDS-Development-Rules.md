@@ -1,6 +1,6 @@
 # CDS Development Rules
 
-> 📝 **Status:** sections 0–9 adopted, sections 10–14 planned; 10 statements still to be verified, marked **[verify]**.
+> 📝 **Status:** sections 0–9 adopted, sections 10–14 planned; 11 statements still to be verified, marked **[verify]**.
 
 ## 0 Purpose and Status
 
@@ -454,7 +454,9 @@ where valid_from <= $parameters.P_KeyDate
 | `#SYSTEM_LANGUAGE` | `sy-langu` |
 | `#USER` | `sy-uname` |
 
-Any other value, or the annotation without a value, is a syntax error in a view entity. The documentation calls such a parameter generally preferable to reading the session variable directly ([built-in session variables](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_session_var_builtin_v2.htm)). The caller can then override the value, and a test can pass a fixed one.
+The page says that in a view entity, a missing or wrong value is a syntax error. The [ABAP annotation definitions](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_annotations_abap_ddla.htm) list two more values, `#USER_DATE` and `#USER_TIMEZONE`. Whether a view entity accepts them is not stated on the pages checked **[verify]**. Until that is settled, use the five values above.
+
+The documentation calls such a parameter generally preferable to reading the session variable directly ([built-in session variables](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_session_var_builtin_v2.htm)). The caller can then override the value, and a test can pass a fixed one.
 
 ```abap
 // ✅ defaults to today in ABAP SQL, yet a caller or a test can pass another date
@@ -672,11 +674,19 @@ SELECT FROM zsm_c_salesorder
 " Privileged: the totals job aggregates across all sales organizations and
 " outputs no single document; access is limited by the job's own role.
 SELECT FROM zsm_c_salesorder WITH PRIVILEGED ACCESS
-  FIELDS salesorganization, SUM( netamount ) AS total
-  GROUP BY salesorganization
+  FIELDS salesorganization, currency, SUM( netamount ) AS total
+  GROUP BY salesorganization, currency
   INTO TABLE @DATA(totals).
 
-" ❌ the generated SQL view of a DDIC-based view: no access control, no trace of it
+" The DDIC-based view ZSM_I_SalesOrderLegacy generates the SQL view
+" ZSM_SQ_SORDER (@AbapCatalog.sqlViewName).
+
+" ✅ access-controlled read: the CDS entity of the DDIC-based view
+SELECT FROM zsm_i_salesorderlegacy
+  FIELDS salesorder, netamount
+  INTO TABLE @DATA(legacy_orders).
+
+" ❌ its generated SQL view: no access control, no trace of the bypass
 SELECT FROM zsm_sq_sorder
   FIELDS *
   INTO TABLE @DATA(all_orders).
@@ -752,7 +762,7 @@ According to the ABAP Keyword Documentation ([evaluation of metadata extensions]
 - `ANNOTATE ENTITY` works for every entity except table functions.
 - Annotations in metadata extensions have no effect on activation or on ABAP runtime behaviour. Frameworks read them through an API.
 
-Never write two metadata extensions for one entity in the same layer: which one wins is not defined. Use `#CORE` for the views you own and `#CUSTOMER` to adjust views you do not own. Name the metadata extension after its entity, as CLAUDE.md requires. 3.6 covers what goes into a metadata extension. These are team rules.
+Never write two metadata extensions for one entity in the same layer: which one wins is not defined. Use `#CORE` for the views you own and `#CUSTOMER` to adjust views you do not own. Name the metadata extension after its entity (2.1). 3.6 covers what goes into a metadata extension. These are team rules.
 
 ```abap
 @Metadata.layer: #CORE
