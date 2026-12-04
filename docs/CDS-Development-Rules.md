@@ -661,13 +661,18 @@ A PFCG condition compares elements of the entity with the user's authorizations 
 
 A literal condition such as `where Status = 'C'` applies to every user alike. Use it for a fixed business scope, never as a substitute for a user-dependent check. This is a team rule.
 
-### 8.4 Write `=` in PFCG and user conditions; use `?=` only by design
+### 8.4 Write `=` in PFCG and user conditions; ignore empty values with `BYPASS WHEN`, not with `?=`
 
 With the operator `?=`, a PFCG condition is also true when all its elements are null or initial, even for a user without the authorization ([PFCG conditions](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_f1_cond_pfcg.htm)). A user condition such as `CreatedBy ?= aspect user` behaves the same way ([user conditions](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_f1_cond_user.htm)).
 
 A full authorization (`*`) for a field creates no condition for that element, so all values pass, including null. Add `and <element> is not null` where null rows must stay hidden.
 
-Use `=`. Write `?=` only where an empty value means "not restricted" by design, and say so in a comment. This is a team rule.
+The operator `?=` applies to all elements in the parentheses and cannot be restricted to one of them. The documentation calls `BYPASS WHEN` the better alternative ([PFCG conditions](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_f1_cond_pfcg.htm)):
+
+- `element BYPASS WHEN IS INITIAL`, `IS NULL` or `IS INITIAL OR NULL` excludes that one element from the authorization filter when its value matches.
+- A user without the authorization still sees nothing, even for rows whose elements all have bypass values.
+
+Use `=`. Where an empty value means "not restricted" by design, write `BYPASS WHEN` on that element and say why in a comment. In a user condition such as `CreatedBy ?= aspect user`, write `?=` only by design, with a comment. These are team rules.
 
 > 🔐 Rows with an empty organizational field are visible to every user under `?=`. Check whether such rows exist before you choose it.
 
@@ -696,8 +701,9 @@ According to the ABAP Keyword Documentation ([access rules](https://help.sap.com
 - A rule with `COMBINATION MODE AND` is combined with AND onto the result of the OR rules.
 - A full access rule, `grant select on <entity>;` without a condition, gives unrestricted access and overrides all other rules.
 - `COMBINATION MODE OR` is the default. The documentation recommends writing it for consistency.
+- `REDEFINITION` makes a conditional rule the only access rule for the entity: every other rule, full access rules included, is ignored. It is meant for replacing the rules SAP delivers, works in customer systems only, for at most one rule per entity, and not in `SWITCHABLE` roles.
 
-So a second role, or a delivered role, can only widen access unless it uses `COMBINATION MODE AND`. Before adding a role, read every role that exists for the entity. Never write a full access rule for data that users may not all see. These are team rules.
+So a second role, or a delivered role, can only widen access unless it uses `COMBINATION MODE AND` or `REDEFINITION`. Use `REDEFINITION` only to replace delivered rules on purpose, and say so in a comment. Before adding a role, read every role that exists for the entity. Never write a full access rule for data that users may not all see. These are team rules.
 
 ### 8.7 Bypass access control only with a written justification, and never through the generated SQL view
 
@@ -706,7 +712,7 @@ ABAP SQL can switch access control off ([access control](https://help.sap.com/do
 - `WITH PRIVILEGED ACCESS` after a data source affects only that entity, not the entities reached through its associations.
 - `PRIVILEGED ACCESS` at the last position of the statement switches it off for the whole statement, including association traversal in path expressions. The two cannot be combined.
 
-The SQL view that a DDIC-based view generates has no access control. Reading it bypasses the roles of the CDS entity without any visible addition.
+The SQL view that a DDIC-based view generates has no implicit access control ([access control](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_access_control.htm)). `WITH PRIVILEGED ACCESS` is currently ignored for DDIC database tables and DDIC views ([SELECT data source](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abapselect_data_source.htm)). Reading the SQL view therefore bypasses the roles of the CDS entity without any visible addition.
 
 Apply [ABAPGuide Rule 8.3](https://github.com/serhatmercan/ABAPGuide/blob/master/docs/ABAP-Development-Rules.md#83-use-with-privileged-access-only-with-a-written-justification): a privileged read carries a comment that says why the restriction does not apply and which check replaces it. Read the CDS entity, never its generated SQL view (1.2).
 
@@ -734,11 +740,19 @@ SELECT FROM zsm_i_salesorderlegacy
 
 " ❌ its generated SQL view: no access control, no trace of the bypass
 SELECT FROM zsm_sq_sorder
-  FIELDS *
+  FIELDS salesorder, netamount
   INTO TABLE @DATA(all_orders).
 ```
 
 > ⚠️ **VERSION-DEPENDENT: `WITH PRIVILEGED ACCESS` and `PRIVILEGED ACCESS`.** Check the ABAP Keyword Documentation of your release.
+
+CDS access control also does not apply in these cases ([access control](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_access_control.htm), [PFCG conditions](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_f1_cond_pfcg.htm)):
+
+- Client-independent access. ABAP SQL allows `USING` only for entities whose access control is disabled.
+- Code in the update task. There, PFCG conditions behave like full authorization.
+- Emergency mode with the user SAP*. Access control is then disabled, literal and user conditions included.
+
+> 🔐 In update task code and in client-independent reads, a role restricts nothing. Check the authorization in ABAP before such a read ([ABAPGuide Rule 8.1](https://github.com/serhatmercan/ABAPGuide/blob/master/docs/ABAP-Development-Rules.md#81-check-authorization-wherever-business-data-is-read-or-changed-and-evaluate-sy-subrc)).
 
 ### 8.8 Write conditions on elements of the protected entity
 
