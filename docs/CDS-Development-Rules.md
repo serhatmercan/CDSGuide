@@ -1,6 +1,6 @@
 # CDS Development Rules
 
-> 📝 **Status:** sections 0–12 adopted, sections 13–14 planned; 14 statements still to be verified, marked **[verify]**.
+> 📝 **Status:** sections 0–13 adopted, section 14 planned; 14 statements still to be verified, marked **[verify]**.
 
 ## 0 Purpose and Status
 
@@ -922,7 +922,64 @@ The ABAP code that checks authorizations itself follows [ABAPGuide Rule 8.17](ht
 
 ## 13 Comments and Formatting
 
-*Planned.*
+### 13.1 Comment with `//`
+
+According to the ABAP Keyword Documentation ([general syntax rules](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_general_syntax_rules.htm)):
+
+- `//` starts a comment that runs to the end of the line.
+- `/* ... */` encloses a comment inside a line or across several lines.
+- In data definitions and access controls, `--` also starts a comment, but `//` is the recommended form. Annotation definitions and metadata extensions do not accept `--`.
+
+Write `//` in every CDS source, also for several lines in a row. `/* ... */` is easy to leave unclosed and hides code in a review. ABAP's `"` belongs only in ABAP code, as CLAUDE.md requires for examples. These are team rules.
+
+### 13.2 Explain why, not what, and delete instead of commenting out
+
+ABAPGuide Rules 11.2, 11.3 and 11.6 apply to CDS sources as they do to ABAP:
+
+- A comment explains a decision that the source cannot show, such as why a cardinality or a `#NOT_REQUIRED` was chosen (3.1, 4.3).
+- Code that is no longer needed is deleted. Version management keeps it.
+- Open work carries a ticket reference, not a personal ID.
+
+```abap
+// ✅ the reason, not a repetition of the code
+// Archived orders (X) are left out: the archive report reads them separately.
+where order_status <> abap.char'X'
+
+// ❌ repeats the code
+// select where status not X
+where order_status <> abap.char'X'
+```
+
+### 13.3 Write keywords in lower case
+
+A keyword may be written entirely in upper case, entirely in lower case, or in lower case with an upper-case first letter. Other mixtures, such as `seLect`, are syntax errors ([general syntax rules](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_general_syntax_rules.htm)). The documentation recommends none of the three.
+
+Write keywords in lower case, as the examples of this guide do. Element aliases are CamelCase (2.2), and entity names follow 2.1, so lower-case keywords keep the names easy to spot. Note that ABAP code follows [ABAPGuide Rule 12.1](https://github.com/serhatmercan/ABAPGuide/blob/master/docs/ABAP-Development-Rules.md#121-write-keywords-in-upper-case-and-identifiers-in-lower-case) instead, with upper-case keywords. This is a team rule.
+
+### 13.4 Write one element per line, and order the element list
+
+The ABAP Keyword Documentation sets no layout rules beyond the syntax. For the reader:
+
+- One element per line, with the keys first, marked `key` (CLAUDE.md).
+- Aliases aligned in one column, so that the list reads as a table.
+- Associations listed after the fields (4.4).
+- Annotations of an element on the lines directly above it.
+- Lines within 120 characters, as [ABAPGuide Rule 12.5](https://github.com/serhatmercan/ABAPGuide/blob/master/docs/ABAP-Development-Rules.md#125-keep-lines-within-120-characters) sets for ABAP.
+
+These are team rules.
+
+```abap
+// ✅ keys first, aliases aligned, associations last
+{
+  key order_id   as SalesOrder,
+      customer   as Customer,
+      @Semantics.amount.currencyCode: 'Currency'
+      net_amount as NetAmount,
+      currency   as Currency,
+
+      _Customer
+}
+```
 
 ## 14 Quality Gates and AI Assistance
 
