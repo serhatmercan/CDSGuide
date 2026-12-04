@@ -1,6 +1,6 @@
 # CDS Development Rules
 
-> 📝 **Status:** sections 0–9 adopted, sections 10–14 planned; 11 statements still to be verified, marked **[verify]**.
+> 📝 **Status:** sections 0–10 adopted, sections 11–14 planned; 11 statements still to be verified, marked **[verify]**.
 
 ## 0 Purpose and Status
 
@@ -775,7 +775,50 @@ annotate entity ZSM_C_SalesOrder with
 
 ## 10 Service Exposure
 
-*Planned.*
+A service definition (`DEFINE SERVICE`) names the CDS entities that a business service exposes. A service binding binds it to a protocol and publishes it ([service definitions](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_service_definitions.htm), [service bindings](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_service_bindings.htm)). The behaviour of a RAP business object is out of scope here (1.5).
+
+### 10.1 Expose consumption views, and only entities that belong together
+
+`DEFINE SERVICE` exposes CDS views, abstract entities and custom entities. The ABAP Keyword Documentation says that the entities of one service definition should be semantically related ([DEFINE SERVICE](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abensrvd_define_service.htm)).
+
+Expose the consumption views (`ZSM_C_`) or projection views made for the service, never the interface views (`ZSM_I_`) or tables below them. A consumption view fixes what the service shows, while the interface view stays free to serve other consumers. Write one service definition per business purpose, named by ABAPGuide Rule 2.6 (`ZSM_UI_` or `ZSM_API_`). These are team rules.
+
+### 10.2 Give every exposed entity an alias, and expose the targets of its associations
+
+An entity exposed with `AS alias` is reached under the alias, and the alias must be used when the service is accessed ([DEFINE SERVICE](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abensrvd_define_service.htm)). The documentation recommends exposing the targets of the entities' associations too. A service navigates with `$expand` only to association targets that it exposes ([service bindings](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_service_bindings.htm)).
+
+Write an alias for every entity, in CamelCase and named after the business object, such as `SalesOrder`. The alias keeps the service stable when a view is renamed or replaced. The alias style is a team rule.
+
+```abap
+define service ZSM_UI_SalesOrder {
+  expose ZSM_C_SalesOrder     as SalesOrder;
+  expose ZSM_C_SalesOrderItem as SalesOrderItem;
+  expose ZSM_C_Customer       as Customer;
+}
+```
+
+### 10.3 Choose the binding type by the consumer
+
+A service binding has one of these types ([service bindings](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_service_bindings.htm)):
+
+| Binding type | For |
+|---|---|
+| OData V2 or V4, UI | UI technologies such as SAPUI5; carries the UI annotations |
+| OData V2 or V4, Web API | Other programs; limited to the data |
+| InA | Analytical queries |
+| SQL | ABAP SQL services |
+
+One service definition can be bound in several service bindings with different protocols ([DEFINE SERVICE](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abensrvd_define_service.htm)). Bind a UI service as UI and an interface for other programs as Web API, each with its own service definition (10.1). Use OData V4 unless the consumer needs V2. Name the binding by ABAPGuide Rule 2.6 (`_O4`, `_O2`). These are team rules.
+
+> ⚠️ **VERSION-DEPENDENT: binding types and OData versions.** The types offered depend on the release and the system. Check the ABAP Keyword Documentation of your release.
+
+### 10.4 Meet the binding's checks in the views, not in the service
+
+Activating a service binding checks, among other things, that every exposed entity has at least one key element and that the association cardinalities are correct. Abstract entities cannot be bound ([service bindings](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_service_bindings.htm)). The relationships between exposed entities are not checked when the service definition is activated ([DEFINE SERVICE](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abensrvd_define_service.htm)).
+
+So keys and cardinalities belong in the views (4.2, 4.3) before the service exists. A binding that fails activation points to the view, not to the service definition.
+
+A provider contract (`PROVIDER CONTRACTS`) makes the syntax check of a service definition stricter for one scenario. It must match the binding type, and the C0 release of a service definition requires one ([provider contracts](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abensrvd_provider_contract.htm)). State it where the documentation of your release offers one for your scenario. This last point is a team rule.
 
 ## 11 Performance
 
