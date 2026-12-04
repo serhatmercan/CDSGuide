@@ -1,6 +1,6 @@
 # CDS Development Rules
 
-> 📝 **Status:** all sections adopted; 15 statements still to be verified, marked **[verify]**.
+> 📝 **Status:** all sections adopted; 13 statements still to be verified, marked **[verify]**.
 
 ## 0 Purpose and Status
 
@@ -956,11 +956,12 @@ Calculate a value in the view wherever CDS SQL can express it (section 5). Use a
 
 [ABAPGuide Rule 10.8](https://github.com/serhatmercan/ABAPGuide/blob/master/docs/ABAP-Development-Rules.md#108-isolate-database-access-with-the-abap-sql-and-cds-test-double-frameworks-never-use-real-data) applies to CDS as it does to ABAP SQL: the test replaces the data sources of the view with doubles and fills them itself. Real data changes, and a test that depends on it fails for reasons that have nothing to do with the view.
 
-The CDS test environment `cl_cds_test_environment` creates the doubles for the data sources of the entity under test. Its instance offers `insert_test_data`, `clear_doubles` and `destroy`, as ABAPGuide Rule 10.8 records. The pages of the ABAP Keyword Documentation checked for this section do not describe the framework, so the factory call below is **[verify]**.
+The CDS test environment `cl_cds_test_environment` is a test-only class (`CREATE PRIVATE FOR TESTING`). Its factory `create( i_for_entity = … )` returns `if_cds_test_environment` and creates doubles for the first-level dependencies of the entity under test. The interface offers `insert_test_data( i_data = … )`, `clear_doubles` for `setup` and `destroy` for `class_teardown`. `insert_test_data` also takes `i_parameter_values` for dependencies with parameters and `i_null_values` for null values (12.2).
+
+The ABAP Keyword Documentation pages checked do not describe the framework. These signatures were read in the class sources in Standard ABAP and in ABAP for Cloud Development, and they are the same in both. One difference: in ABAP for Cloud Development, the documentation of `clear_doubles` says that it also clears the session variables set with `set_session_variables`.
 
 ```abap
 METHOD class_setup.
-  " factory parameter: verify in your system (12.1)
   cds_environment = cl_cds_test_environment=>create(
                         i_for_entity = 'ZSM_I_CUSTOMERORDERTOTAL' ).
 ENDMETHOD.
@@ -984,7 +985,7 @@ The test class follows ABAPGuide section 10, for example Rule 10.2 for its risk 
 The database computes joins and sums correctly. What can be wrong is the logic in the view. Write a test for each of these where the view contains them:
 
 - every branch of a `CASE`, including `ELSE` (5.3);
-- a null value from a left outer path or join (4.6, 5.4);
+- a null value from a left outer path or join (4.6, 5.4), inserted with `i_null_values`;
 - a zero divisor (5.7) and an invalid date (5.5);
 - the grouping: rows that must land in the same group and rows that must not (7.1);
 - the filters of `WHERE` and `HAVING` at their boundaries (7.3).
@@ -995,7 +996,32 @@ One case per test and a name that states the case follow ABAPGuide Rules 10.3 an
 
 A role is code that decides which rows a user sees (section 8). An error in it shows up as missing data or as data that should not be visible, and neither raises an error. Test each condition of a role in both directions.
 
-When ABAP Unit redirects a read of a CDS entity with `cl_osql_replace`, the access conditions of the entity are still evaluated, and roles of the redirection target are ignored ([CL_OSQL_REPLACE](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencl_osql_replace.htm)). A redirection therefore does not switch access control off. The CDS test environment also offers support for testing access controls, but its methods are not described on the pages checked **[verify]**.
+The CDS test environment switches access control **off** by default, so a test of the view's data is not influenced by roles. To test a role, switch it on for the entity under test with authorizations that the test supplies:
+
+- `get_access_control_double( )` returns `if_cds_access_control_double`.
+- Its `enable_access_control( i_access_control_data = … )` takes a container from `cl_cds_test_data=>create_access_control_data( i_role_authorizations = … )`. The container's authorizations replace the tester's own for `aspect pfcg_auth`. An empty table stands for a user without any authorization.
+- After any use of `enable_access_control`, the documentation makes a call of `disable_access_control( )` in `setup` obligatory. Otherwise the test methods depend on each other's order.
+
+These signatures were read in Standard ABAP and in ABAP for Cloud Development.
+
+```abap
+METHOD setup.
+  cds_environment->clear_doubles( ).
+  cds_environment->get_access_control_double( )->disable_access_control( ).
+ENDMETHOD.
+
+METHOD user_without_authorization.
+  cds_environment->insert_test_data( i_data = test_orders ).
+  cds_environment->get_access_control_double( )->enable_access_control(
+      cl_cds_test_data=>create_access_control_data( i_role_authorizations = VALUE #( ) ) ).
+
+  SELECT FROM zsm_c_salesorder FIELDS salesorder INTO TABLE @DATA(orders).
+
+  cl_abap_unit_assert=>assert_initial( orders ).
+ENDMETHOD.
+```
+
+`cl_osql_replace` behaves differently. When it redirects a read of a CDS entity, the entity's access conditions are still evaluated, and roles of the redirection target are ignored ([CL_OSQL_REPLACE](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencl_osql_replace.htm)).
 
 The ABAP code that checks authorizations itself follows [ABAPGuide Rule 8.17](https://github.com/serhatmercan/ABAPGuide/blob/master/docs/ABAP-Development-Rules.md#817-put-authorization-checks-behind-an-interface-test-the-business-logic-with-a-double-and-the-check-with-the-abap-unit-authorization-test-environment). A test that switches access control off says why in a comment, as a privileged read does (8.7). These are team rules.
 
