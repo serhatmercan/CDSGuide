@@ -1,6 +1,6 @@
 # CDS Development Rules
 
-> 📝 **Status:** sections 0–2 adopted, sections 3–14 planned; 4 statements still to be verified, marked **[verify]**.
+> 📝 **Status:** sections 0–3 adopted, sections 4–14 planned; 6 statements still to be verified, marked **[verify]**.
 
 ## 0 Purpose and Status
 
@@ -153,7 +153,89 @@ The ABAP Keyword Documentation sets no naming rule for parameters ([parameter li
 
 ## 3 Annotations
 
-*Planned.*
+The ABAP Keyword Documentation separates two kinds of SAP annotation ([SAP annotations](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_annotations_sap.htm)):
+
+- **ABAP annotations** are evaluated by the ABAP runtime framework, for example `@AbapCatalog`, `@AccessControl` and `@EndUserText`.
+- **Framework-specific annotations** are evaluated by other SAP frameworks, for example `@UI`, `@OData`, `@Analytics` and `@ObjectModel`.
+
+### 3.1 Set `@AccessControl.authorizationCheck` explicitly on every entity
+
+Without the annotation, a view entity behaves as if `#NOT_REQUIRED` were set ([view entity annotations](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_view_entity_anno.htm)). Writing the value down shows that someone decided. The values, according to the documentation:
+
+| Value | Effect |
+|---|---|
+| `#CHECK` | Implicit access control applies when a CDS role exists; without a role, the syntax check warns |
+| `#NOT_REQUIRED` | Like `#CHECK`, but without the warning |
+| `#MANDATORY` | A role must exist; without one, ABAP SQL access ends in a runtime error |
+| `#NOT_ALLOWED` | No access control; a role defined for the entity gives a syntax warning |
+| `#PRIVILEGED_ONLY` | For privileged associations, evaluated by the SADL framework |
+
+Use `#CHECK` for every entity that returns data a user may not be allowed to see, and write its role. Use `#NOT_REQUIRED` only with a comment that says why no restriction is needed. Section 8 covers the roles, and [ABAPGuide Rule 8.3](https://github.com/serhatmercan/ABAPGuide/blob/master/docs/ABAP-Development-Rules.md#83-use-with-privileged-access-only-with-a-written-justification) covers bypassing them.
+
+```abap
+// ✅ the decision is visible, and a role exists for the entity
+@AccessControl.authorizationCheck: #CHECK
+@EndUserText.label: 'Sales Order'
+define view entity ZSM_I_SalesOrder
+```
+
+"Explicitly on every entity" is a team rule.
+
+### 3.2 Give every entity an `@EndUserText.label`
+
+`@EndUserText.label` holds a translatable short text of up to 60 characters ([ABAP annotation definitions](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_annotations_abap_ddla.htm)). Tools and consumers show it where a reader looks for the entity's meaning. On elements, set it only where the label of the data element does not fit. This is a team rule.
+
+### 3.3 Leave the DDIC-view annotations out of view entities
+
+According to the ABAP Keyword Documentation, several annotations of DDIC-based views have no place in a view entity:
+
+- `@AbapCatalog.compiler.compareFilter` and `@AbapCatalog.preserveKey` are not required and not allowed ([view entity annotations](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_view_entity_anno.htm)).
+- `@AbapCatalog.dbHints` is not supported; `@Consumption.dbHints` takes its place.
+- `@ClientHandling.type` and `@ClientHandling.algorithm` are not allowed. Client handling in a view entity is implicit ([client handling](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_v2_view_client_handling.htm)).
+- `@AbapCatalog.buffering` is not supported (3.4).
+- `@AbapCatalog.sqlViewName` belongs to DDIC-based views only (2.5).
+
+When you migrate a DDIC-based view, remove them instead of carrying them over.
+
+### 3.4 Buffer a view entity through an entity buffer
+
+A view entity is not buffered through `@AbapCatalog.buffering`. Instead, `@AbapCatalog.entityBuffer.definitionAllowed: true` in the view allows a separate `DEFINE VIEW ENTITY BUFFER` statement. That statement sets the layer and the buffering type ([view entity buffering](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_v2_view_buffering.htm), [DEFINE VIEW ENTITY BUFFER](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_define_view_entity_buffer.htm)).
+
+The documentation restricts which views can be buffered. Among other things, the data sources must be tables or buffer-enabled view entities, and the view has no input parameters and no session variables other than `$session.client`. Section 11 covers when buffering pays off.
+
+### 3.5 Link every amount to its currency and every quantity to its unit
+
+Annotate an amount element with `@Semantics.amount.currencyCode` and a quantity element with `@Semantics.quantity.unitOfMeasure`. Each points to the element that holds the currency key or the unit ([ABAP annotation definitions](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_annotations_abap_ddla.htm)). Without the reference, a consumer cannot format or convert the value correctly. A `CAST` to the types `CURR` or `QUAN` needs this reference too (5.1).
+
+```abap
+@Semantics.amount.currencyCode: 'Currency'
+net_amount as NetAmount,
+currency   as Currency
+```
+
+Whether a `CURR` or `QUAN` element without the annotation is a syntax error in a view entity is not stated on the pages checked **[verify]**.
+
+### 3.6 Put presentation annotations into metadata extensions
+
+UI annotations change more often than the data model, and different layers may need different ones. Keep them in a metadata extension (`ANNOTATE ENTITY`) instead of the data definition. This is a team rule.
+
+According to the ABAP Keyword Documentation ([metadata extensions](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_meta_data_extensions.htm), [ANNOTATE ENTITY](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_f1_annotate_view.htm)):
+
+- The extended entity must allow it with `@Metadata.allowExtensions: true`.
+- The metadata extension must name its layer with `@Metadata.layer`.
+- Only annotations whose definition allows use in metadata extensions may appear there; others give a syntax error.
+
+Section 9 covers layers and priorities.
+
+### 3.7 Use only annotations that SAP defines
+
+An annotation that no CDS annotation definition defines is a syntax error in a view entity ([view entity annotations](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_view_entity_anno.htm)). Customers cannot define annotations of their own ([SAP annotations](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_annotations_sap.htm)).
+
+The CDS syntax check does not evaluate what a framework-specific annotation means. Errors in that meaning show up only in the framework's own checks. So check a `@UI` or `@OData` annotation in the consumer that reads it, for example the service preview. That last step is a team rule.
+
+### 3.8 Leave the pre-RAP transactional `@ObjectModel` annotations out of new views
+
+Annotations such as `@ObjectModel.transactionalProcessingEnabled` and `@ObjectModel.writeActivePersistence` belong to the transactional model that came before RAP **[verify]**. New transactional applications describe behaviour in RAP, which is outside the scope of CDSGuide. Keep these annotations in existing views only. This is a team rule.
 
 ## 4 Data Modelling: Associations, Joins and Path Expressions
 
