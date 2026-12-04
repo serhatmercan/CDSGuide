@@ -1,6 +1,6 @@
 # CDS Development Rules
 
-> 📝 **Status:** sections 0–13 adopted, section 14 planned; 14 statements still to be verified, marked **[verify]**.
+> 📝 **Status:** all sections adopted; 14 statements still to be verified, marked **[verify]**.
 
 ## 0 Purpose and Status
 
@@ -983,4 +983,42 @@ These are team rules.
 
 ## 14 Quality Gates and AI Assistance
 
-*Planned.*
+### 14.1 Release no CDS source that fails activation, ABAP Unit or ATC
+
+[ABAPGuide Rules 13.1 and 13.2](https://github.com/serhatmercan/ABAPGuide/blob/master/docs/ABAP-Development-Rules.md#131-release-nothing-that-fails-the-syntax-check-abap-unit-or-atc-with-the-team-check-variant) apply to CDS sources too. A data definition, an access control or a service definition leaves the development system only after:
+
+- it activates without errors, and its warnings are fixed or explained;
+- the tests of section 12 pass;
+- ATC with the team check variant shows no unexplained finding. ATC can check the usage type rules of 11.3.
+
+Syntax warnings deserve the same attention as errors here. Several rules of this document rest on them: an unprotected `#CHECK` entity (3.1), a wrong cardinality (4.3), a union with an entity buffer (11.4). This is a team rule.
+
+### 14.2 Claim activation only after it ran, and record it per generation and system
+
+"Activated" is a claim about one run on one system, as [ABAPGuide Rule 13.5](https://github.com/serhatmercan/ABAPGuide/blob/master/docs/ABAP-Development-Rules.md#135-claim-a-check-in-the-guides-only-after-it-ran-and-record-it) says for checks. For CDSGuide:
+
+- Record the result with the language version and the release, such as "activated in Standard ABAP, release *n*" or "activated in ABAP for Cloud Development". Never record system IDs, clients or users.
+- Record DDIC-based views as verified on-premise only. They are obsolete (1.1), and this guide does not verify them in ABAP for Cloud Development (1.2).
+- Never claim a snippet as activated. It is not a complete source (0.4).
+- Read back the active source, the generated object or the test result before recording anything. A success message is a claim, not a result ([ABAPGuide Rule 15.7](https://github.com/serhatmercan/ABAPGuide/blob/master/docs/ABAP-Development-Rules.md#157-treat-a-tools-success-message-as-a-claim-read-back-the-result)).
+
+This is a team rule.
+
+### 14.3 Let an assistant work only in a sandbox, and review generated CDS against this checklist
+
+An assistant connected to a system works under [ABAPGuide Rule 15.6](https://github.com/serhatmercan/ABAPGuide/blob/master/docs/ABAP-Development-Rules.md#156-connect-an-assistant-only-to-your-own-sandbox-and-restrict-what-it-may-write): only your own development or sandbox systems, only local test objects with placeholder names, no transport requests, and the test objects deleted when the task is done.
+
+Generated CDS sources look plausible even where they are wrong. Review them for the failures below before accepting them:
+
+| Check | Rule |
+|---|---|
+| View entity for new views; no new `DEFINE VIEW` | 1.1, 1.2 |
+| Names by the object naming table; CamelCase aliases | 2.1, 2.2 |
+| Every annotation exists; framework annotations checked in their consumer | 3.7 |
+| Cardinality stated, in words, and true to the keys | 4.2, 4.3 |
+| No invented released views, authorization objects or API methods | 8.3, 12.1 |
+| A role for every `#CHECK` entity; no unexplained bypass | 8.1, 8.7 |
+| Release-dependent content labelled `VERSION-DEPENDENT` | CLAUDE.md, Labels |
+| Activation claimed only after it ran and was read back | 14.2 |
+
+These are team rules, the CDS counterpart of ABAPGuide Rule 15.2.
