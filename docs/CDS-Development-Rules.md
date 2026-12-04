@@ -84,10 +84,20 @@ A table function moves the logic into an AMDP method. The method is database-spe
 According to the [ABAP Keyword Documentation](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_f1_define_table_function.htm):
 
 - `IMPLEMENTED BY METHOD` names an AMDP function method. The AMDP class declares that method `FOR TABLE FUNCTION`.
-- A table function is client-dependent by default (`@ClientHandling.type: #CLIENT_DEPENDENT`). Its element list must then start with an explicit client field of type `CLNT`. For the client value, the documentation advises an input parameter of type `CLNT` annotated with `@Environment.systemField: #CLIENT` ([client handling](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_func_client_handling.htm)).
+- A table function is client-dependent by default (`@ClientHandling.type: #CLIENT_DEPENDENT`). Its element list must then start with an explicit client field of type `CLNT`. In Standard ABAP, the documentation advises an input parameter of type `CLNT` annotated with `@Environment.systemField: #CLIENT` for the client value ([client handling](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_func_client_handling.htm)).
 - It can only be used in a database system that supports AMDP ([table functions](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_table_functions.htm)).
 
-Whether table functions are available in ABAP for Cloud Development is not stated on the pages checked **[verify]**. The AMDP class follows the ABAPGuide rules (0.2) and the class row of ABAPGuide Rule 2.6. The "only when" is a team rule.
+Table functions are also available in ABAP for Cloud Development, with different client handling. There, a client-dependent table function:
+
+- must set `@ClientHandling.algorithm: #SESSION_VARIABLE`;
+- must not have a parameter of type `CLNT`;
+- reads the session's client in its AMDP method, as the test did with `WHERE client = SESSION_CONTEXT( 'CDS_CLIENT' )`. Whether the filter is needed or applied automatically was not tested **[verify]**.
+
+The [annotation definitions](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_annotations_abap_ddla.htm) list `@ClientHandling.algorithm` with the values `#NONE`, `#AUTOMATED` and `#SESSION_VARIABLE`, without explaining them. The [client handling](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_func_client_handling.htm) page reads `session_context('CDS_CLIENT')` in its AMDP example. The first two requirements are the syntax check messages of an activation test in ABAP for Cloud Development; a table function written this way activated there.
+
+> ⚠️ **VERSION-DEPENDENT: client handling of table functions.** The requirements differ between Standard ABAP and ABAP for Cloud Development. Check the ABAP Keyword Documentation of your release.
+
+The AMDP class follows the ABAPGuide rules (0.2) and the class row of ABAPGuide Rule 2.6. The "only when" is a team rule.
 
 ### 1.5 Expose new services through a service definition and a binding
 
