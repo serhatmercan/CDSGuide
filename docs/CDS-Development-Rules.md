@@ -1067,7 +1067,7 @@ This is a team rule.
 
 ### 14.3 Let an assistant work only in a sandbox, and review generated CDS against this checklist
 
-An assistant connected to a system works under [ABAPGuide Rule 15.6](https://github.com/serhatmercan/ABAPGuide/blob/master/docs/ABAP-Development-Rules.md#156-connect-an-assistant-only-to-your-own-sandbox-and-restrict-what-it-may-write): only your own development or sandbox systems, only local test objects with placeholder names, no transport requests, and the test objects deleted when the task is done.
+An assistant connected to a system works under [ABAPGuide Rule 15.6](https://github.com/serhatmercan/ABAPGuide/blob/master/docs/ABAP-Development-Rules.md#156-connect-an-assistant-only-to-your-own-sandbox-and-restrict-what-it-may-write): only your own development or sandbox systems, only local test objects with placeholder names, and no transport requests. In addition, the assistant deletes its test objects when the task is done and lists what it deleted. This last point is a team rule.
 
 Generated CDS sources look plausible even where they are wrong. Review them for the failures below before accepting them:
 
@@ -1077,7 +1077,7 @@ Generated CDS sources look plausible even where they are wrong. Review them for 
 | Names by the object naming table; CamelCase aliases | 2.1, 2.2 |
 | Every annotation exists; framework annotations checked in their consumer | 3.7 |
 | Cardinality stated, in words, and true to the keys | 4.2, 4.3 |
-| No invented released views, authorization objects or API methods | 8.3, 12.1 |
+| No invented released views, authorization objects or API methods | 1.7, 8.1, 12.1 |
 | A role for every `#CHECK` entity; no unexplained bypass | 8.1, 8.7 |
 | Release-dependent content labelled `VERSION-DEPENDENT` | CLAUDE.md, Labels |
 | Activation claimed only after it ran and was read back | 14.2 |
