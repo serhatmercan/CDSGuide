@@ -82,6 +82,10 @@ cite rules by number.
   their construct but use current naming.
 - A security-relevant read (`WITH PRIVILEGED ACCESS`, generated SQL view)
   is always shown next to the access-controlled alternative.
+- Example data: new examples and all view-entity examples read `ZSM_T_`
+  tables or released `I_` views, so they can be activated on-premise and
+  on SAP BTP. Classic original examples keep their tables and are
+  verified on-premise only.
 
 ## Links
 - Relative links only. Same folder: file name as text (`[Main.md](Main.md)`);
