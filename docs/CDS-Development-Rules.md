@@ -273,6 +273,10 @@ association to ZSM_I_Customer as _Customer
 
 > ⚠️ **VERSION-DEPENDENT: cardinality in words.** Older releases know only the numeric form. Check the ABAP Keyword Documentation of your release.
 
+Joins can carry a cardinality too: for an inner join or a left outer join, one can optionally be specified ([joins](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_joined_data_source_v2.htm)). Where you know it, state it there as well, under the same conditions as 4.3. This is a team rule.
+
+> ⚠️ **VERSION-DEPENDENT: join cardinality.** Check the ABAP Keyword Documentation of your release before you use it.
+
 ### 4.3 Declare the cardinality that the data really has
 
 The database optimizer relies on the declared cardinality. If the data does not match it, the result can be undefined, and the documentation shows an example where a wrong cardinality changes the number of rows ([cardinality](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_cardinality_v2.htm)). The syntax check usually only warns. Derive the cardinality from the keys of both sides, not from the data you see today.
@@ -288,7 +292,7 @@ Write ON conditions on plain fields of the element list (`$projection.Customer`)
 
 ### 4.5 Use a to-many path only where repeated rows are intended
 
-A path expression to a target with cardinality *many* can appear in the element list ([path expressions](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_path_expression_v2.htm)). Because it becomes a left outer join, every source row is repeated once for each target row. This explanation is our reading of the join semantics, not a statement of the documentation.
+The documentation requires a unique path result only in the places listed below ([path expressions](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_path_expression_v2.htm)). It states no such restriction for the element list of a view without aggregates, and an element reached through a path there becomes a left outer join by default. So a to-many path in the element list repeats every source row once for each target row. This is our reading of those statements, not a sentence of the documentation.
 
 In `WHERE`, `HAVING`, and for non-aggregated elements next to aggregates, the documentation requires a unique result. The path must be *to one*, or the filter must make it unique with `1:` in the path attributes.
 
@@ -315,7 +319,7 @@ _Customer[inner].CustomerName
 The documentation sets these rules for a union in a view entity:
 
 - `@Metadata.ignorePropagatedAnnotations: true` must be set.
-- Every branch has the same number of elements, with compatible types. The first branch defines the names and types.
+- Every branch has the same number of elements, with compatible types. The element names, or their aliases, must match in every branch. The first branch determines the data types ([UNION](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_union_v2.htm)).
 - Key elements must match in every branch.
 - Element annotations are allowed only in the first branch.
 - An exposed association must appear in every branch with the same cardinality, position and ON logic.
@@ -324,9 +328,30 @@ The documentation sets these rules for a union in a view entity:
 
 ### 4.8 Write explicit ON conditions; use `CROSS JOIN` only on purpose
 
-Inner and outer joins need an ON condition, and a cross join must not have one ([joins](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_joined_data_source_v2.htm)). Path expressions and other expressions are not allowed in a join's ON condition. Compare fields, literals, parameters or session variables.
+Inner and outer joins need an ON condition, and a cross join must not have one ([joins](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_joined_data_source_v2.htm)). Path expressions and other CDS DDL expressions are not allowed in a join's ON condition. On the right-hand side, compare with a field of one of the two data sources, a literal, a parameter, a session variable, a built-in function or a CDS scalar function.
 
 A cross join combines every row with every row. Use it only when that combination is the point, for example with a one-row settings table, and say so in a comment. This is a team rule.
+
+### 4.9 Read texts through an association, filtered on the language
+
+A text table holds one row per key and language. According to the ABAP Keyword Documentation:
+
+- An association can carry a default filter, `WITH DEFAULT FILTER cds_cond`. A filter written in a path expression replaces the default filter instead of adding to it ([associations](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_simple_association_v2.htm)).
+- A path filter compares a field of the target with a field, a literal, a parameter, a session variable or a function. Without an explicit join type, the filter is written without `WHERE` ([path filters](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_path_expression_filter_v2.htm)).
+- A path attribute can declare the filtered path as to-one, as in `_Items[to one: currency <> 'EUR']` ([path attributes](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_path_expr_attr_v2.htm)).
+- `$session.system_language` holds the text environment language, `sy-langu` (6.4).
+
+Model the text table as a to-many association and filter it on the language where you read the text, declared as to-one. Use a language parameter with `@Environment.systemField: #SYSTEM_LANGUAGE` (6.2) where a caller must be able to choose the language. Never join a text table without a language condition: every row of the view would repeat once per language. These are team rules.
+
+```abap
+association of one to many ZSM_I_MaterialText as _Text
+  on $projection.Material = _Text.Material
+...
+_Text[to one: Language = $session.system_language].MaterialName as MaterialName,
+_Text
+```
+
+Annotations that mark text elements for frameworks, such as `@ObjectModel.text.association`, are not on the pages checked for this rule.
 
 ## 5 Expressions and Built-In Functions
 
