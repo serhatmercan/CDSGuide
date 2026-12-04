@@ -30,6 +30,8 @@ Rule numbers stay stable, as described in [ABAPGuide Rule 0.4](https://github.co
 
 Rule examples show the point and nothing more. Every example assumes that the tables, entities and declarations it refers to exist with suitable types, as in [ABAPGuide Rule 0.5](https://github.com/serhatmercan/ABAPGuide/blob/master/docs/ABAP-Development-Rules.md#05-read-rule-examples-as-contextual-snippets). `zsm_t_` tables in examples are placeholders for your own tables.
 
+Examples also leave out the header annotations that 3.1 and 3.2 require on every entity, `@AccessControl.authorizationCheck` and `@EndUserText.label`, unless the rule is about them. A complete source carries both.
+
 ---
 
 ## 1 Generation and Object Choice
