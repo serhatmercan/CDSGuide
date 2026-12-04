@@ -1,6 +1,6 @@
 # CDS Development Rules
 
-> 📝 **Status:** all sections adopted; 14 statements still to be verified, marked **[verify]**.
+> 📝 **Status:** all sections adopted; 15 statements still to be verified, marked **[verify]**.
 
 ## 0 Purpose and Status
 
@@ -391,7 +391,7 @@ where order_status = 'C'
 
 `COALESCE( arg1, arg2 )` takes exactly two arguments and returns `arg2` when `arg1` is null ([COALESCE](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_coalesce_expression_v2.htm)). Use it where a missing value only needs a replacement. Use `CASE` where the value depends on conditions.
 
-A `CASE` whose `WHEN` branches all fail and that has no `ELSE` returns null ([CASE](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_case_expression_v2.htm)). Write the `ELSE`, even as `else null`, so that the reader sees the fallback was intended. That last point is a team rule.
+A `CASE` whose `WHEN` branches all fail and that has no `ELSE` returns null ([simple CASE](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_simple_case_expression_v2.htm), [searched CASE](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_searched_case_expr_v2.htm)). Write the `ELSE`, even as `else null`, so that the reader sees the fallback was intended. That last point is a team rule.
 
 ### 5.4 Plan for null values
 
@@ -432,25 +432,30 @@ State `error_handling` even when you want the default, so the reader sees the de
 
 These choices are team rules. The facts are from the documentation.
 
-### 5.7 Divide decimals with `DIVISION` and keep zero out of every divisor
+### 5.7 Divide decimal numbers with `DIVISION` and keep zero out of every divisor
 
 According to the ABAP Keyword Documentation ([arithmetic expressions](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_arithmetic_expression_v2.htm), [numeric functions](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_sql_functions_numeric_v2.htm)):
 
 - The operator `/` with two integers returns `DECFLOAT34`.
-- `DIVISION( arg1, arg2, dec )` returns a decimal number with `dec` decimal places and is the recommended function for decimal division.
+- `DIVISION( arg1, arg2, dec )` is available for operands of the types `INT1`, `INT2`, `INT4`, `INT8` and `DEC`. It returns a `DEC` result rounded to `dec` decimal places. `CURR` and `QUAN` are not among its argument types.
 - `DIV( arg1, arg2 )` returns an integer. Its sign rules differ from ABAP's `DIV`.
 - The right operand of `/`, and the second argument of `DIV`, must not be 0.
 
 What happens at runtime when a divisor is 0 is not described on the pages checked **[verify]**. Guard every divisor that can be 0 with `CASE`.
 
+Cast amounts and quantities to `DEC` before you divide them, and give the result its currency reference again (3.5). The guard and the casts are team rules.
+
 ```abap
-case when quantity is initial
-     then null
-     else division( net_amount, quantity, 2 )
-end as NetPricePerUnit
+@Semantics.amount.currencyCode: 'Currency'
+cast( case when quantity is initial
+           then null
+           else division( cast( net_amount as abap.dec( 15, 2 ) ),
+                          cast( quantity   as abap.dec( 13, 3 ) ), 2 )
+      end as abap.curr( 15, 2 ) ) as NetPricePerUnit,
+currency as Currency
 ```
 
-The guard is a team rule.
+Whether this example activates as written is checked in the activation phase **[verify]**.
 
 ## 6 Parameters and Session Variables
 
