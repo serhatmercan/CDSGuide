@@ -165,8 +165,10 @@ The ABAP Keyword Documentation sets no naming rule for parameters ([parameter li
 
 The ABAP Keyword Documentation separates two kinds of SAP annotation ([SAP annotations](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_annotations_sap.htm)):
 
-- **ABAP annotations** are evaluated by the ABAP runtime framework, for example `@AbapCatalog`, `@AccessControl` and `@EndUserText`.
-- **Framework-specific annotations** are evaluated by other SAP frameworks, for example `@UI`, `@OData`, `@Analytics` and `@ObjectModel`.
+- **ABAP annotations** are evaluated by the ABAP runtime framework, for example `@AbapCatalog`, `@AccessControl`, `@EndUserText` and `@ObjectModel.usageType`.
+- **Framework-specific annotations** are evaluated by other SAP frameworks, for example `@UI`, `@OData` and `@Analytics`.
+
+`@ObjectModel` belongs to both: the [view entity annotations](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_view_entity_anno.htm) list it among the ABAP annotations and add that it has further framework-specific subannotations.
 
 ### 3.1 Set `@AccessControl.authorizationCheck` explicitly on every entity
 
@@ -178,7 +180,7 @@ Without the annotation, a view entity behaves as if `#NOT_REQUIRED` were set ([v
 | `#NOT_REQUIRED` | Like `#CHECK`, but without the warning |
 | `#MANDATORY` | A role must exist; without one, ABAP SQL access ends in a runtime error |
 | `#NOT_ALLOWED` | No access control; a role defined for the entity gives a syntax warning |
-| `#PRIVILEGED_ONLY` | For privileged associations, evaluated by the SADL framework |
+| `#PRIVILEGED_ONLY` | Evaluated only by dedicated frameworks such as SADL; for ABAP SQL the same as `#CHECK`. Customers should not use it unless the documentation asks for it ([access control](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_access_control.htm)) |
 
 Use `#CHECK` for every entity that returns data a user may not be allowed to see, and write its role. Use `#NOT_REQUIRED` only with a comment that says why no restriction is needed. Section 8 covers the roles, and [ABAPGuide Rule 8.3](https://github.com/serhatmercan/ABAPGuide/blob/master/docs/ABAP-Development-Rules.md#83-use-with-privileged-access-only-with-a-written-justification) covers bypassing them.
 
@@ -193,7 +195,7 @@ define view entity ZSM_I_SalesOrder
 
 ### 3.2 Give every entity an `@EndUserText.label`
 
-`@EndUserText.label` holds a translatable short text of up to 60 characters ([ABAP annotation definitions](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_annotations_abap_ddla.htm)). Tools and consumers show it where a reader looks for the entity's meaning. On elements, set it only where the label of the data element does not fit. This is a team rule.
+`@EndUserText.label` holds a translatable short text of up to 60 characters, and its translation is limited to 40 characters (`@LanguageDependency.maxLength: 40`) ([ABAP annotation definitions](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_annotations_abap_ddla.htm)). Tools and consumers show it where a reader looks for the entity's meaning. Keep labels within 40 characters, so that a translation can say as much as the original. On elements, set it only where the label of the data element does not fit. These are team rules.
 
 ### 3.3 Leave the DDIC-view annotations out of view entities
 
@@ -239,7 +241,7 @@ Section 9 covers layers and priorities.
 
 ### 3.7 Use only annotations that SAP defines
 
-An annotation that no CDS annotation definition defines is a syntax error in a view entity ([view entity annotations](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_view_entity_anno.htm)). Customers cannot define annotations of their own ([SAP annotations](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_annotations_sap.htm)).
+An annotation that no CDS annotation definition defines is a syntax error in a view entity ([view entity annotations](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_view_entity_anno.htm)). Apart from the SAP annotations, no annotations should currently be specified in CDS source code ([SAP annotations](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_annotations_sap.htm)).
 
 The CDS syntax check does not evaluate what a framework-specific annotation means. Errors in that meaning show up only in the framework's own checks. So check a `@UI` or `@OData` annotation in the consumer that reads it, for example the service preview. That last step is a team rule.
 
