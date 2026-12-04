@@ -62,7 +62,7 @@ A DDIC-based view stays a DDIC-based view until a planned migration changes it. 
 
 - A DDIC-based view must carry `@AbapCatalog.sqlViewName`, according to the ABAP Keyword Documentation ([view annotations](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_view_anno_v1.htm)). The value names the generated SQL view and follows ABAPGuide Rule 2.6 (`ZSM_SQ_`, see 2.5).
 - Read the CDS entity, never its generated SQL view. Details follow in section 8.
-- Whether a DDIC-based view can be created in ABAP for Cloud Development is not stated on the pages checked **[verify]**. This guide verifies classic examples on-premise only.
+- In a test, a DDIC-based view activated both in Standard ABAP and in ABAP for Cloud Development, without an error. The tool used does not show warnings. Activation does not make it a recommended choice: the construct remains obsolete, so this guide still creates no new one. This guide verifies classic examples on-premise only.
 
 This is a team rule, based on the obsolete status above.
 
