@@ -875,9 +875,9 @@ One service definition can be bound in several service bindings with different p
 
 ### 10.4 Meet the binding's checks in the views, not in the service
 
-Activating a service binding checks, among other things, that every exposed entity has at least one key element and that the association cardinalities are correct. Abstract entities cannot be bound ([service bindings](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_service_bindings.htm)). The relationships between exposed entities are not checked when the service definition is activated ([DEFINE SERVICE](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abensrvd_define_service.htm)).
+Activating a service binding checks, among other things, that every exposed entity has at least one key element and that the association cardinalities are correct. Abstract entities cannot be bound. Input parameters must be typed with a data element or a simple type; a direct typing with a built-in dictionary type is not allowed ([service bindings](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_service_bindings.htm)). The relationships between exposed entities are not checked when the service definition is activated ([DEFINE SERVICE](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abensrvd_define_service.htm)).
 
-So keys and cardinalities belong in the views (4.2, 4.3) before the service exists. A binding that fails activation points to the view, not to the service definition.
+So keys, cardinalities and parameter types belong in the views (4.2, 4.3, 6.1) before the service exists. A binding that fails activation points to the view, not to the service definition.
 
 A provider contract (`PROVIDER CONTRACTS`) makes the syntax check of a service definition stricter for one scenario. It must match the binding type, and the C0 release of a service definition requires one ([provider contracts](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abensrvd_provider_contract.htm)). State it where the documentation of your release offers one for your scenario. This last point is a team rule.
 
