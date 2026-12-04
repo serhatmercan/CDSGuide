@@ -1,6 +1,6 @@
 # CDS Development Rules
 
-> 📝 **Status:** sections 0–10 adopted, sections 11–14 planned; 11 statements still to be verified, marked **[verify]**.
+> 📝 **Status:** sections 0–11 adopted, sections 12–14 planned; 12 statements still to be verified, marked **[verify]**.
 
 ## 0 Purpose and Status
 
@@ -822,7 +822,54 @@ A provider contract (`PROVIDER CONTRACTS`) makes the syntax check of a service d
 
 ## 11 Performance
 
-*Planned.*
+### 11.1 Measure on the database before you change a view
+
+A CDS view runs as SQL on the database, and its cost shows only there. Apply [ABAPGuide Rule 9.1](https://github.com/serhatmercan/ABAPGuide/blob/master/docs/ABAP-Development-Rules.md#91-measure-before-you-optimise): trace the read with the SQL trace (`ST05`) on realistic data volumes before and after a change, and keep the change only if the measurement shows a gain. This is a team rule.
+
+### 11.2 Restrict data where it enters, and write the same path filter the same way
+
+`WHERE` reduces the rows before grouping (7.3), and a restriction in a lower view reaches every consumer. Put a condition that always holds for the data into the lowest view where it is true, not into each consumer. This is a team rule.
+
+Associations that a view uses as joins are mapped to as few joins as possible. Path expressions with semantically identical filter conditions share one join ([path expressions](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_path_expression_v2.htm)). Write a filter that you repeat in several path expressions identically, so that it can share the join. Keep to-many paths out of the element list unless the rule of 4.5 allows them.
+
+### 11.3 Declare the expected size and service quality with `@ObjectModel.usageType`
+
+The ABAP Keyword Documentation defines three annotations for this ([view entity annotations](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_view_entity_anno.htm), [entity annotations](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_f1_entity_annotations.htm)):
+
+- `sizeCategory` states the expected number of rows the read scans: `#S` under 1,000, `#M` under 100,000, `#L` under 10,000,000, `#XL` under 100,000,000, `#XXL` 100,000,000 or more. The default is `#S`.
+- `serviceQuality` sets a performance class. Classes `#A` to `#D` limit, among other things, the number of tables (3, 5, 15, 100) and the time for reading a single row. For `#D` the documentation says performance should be checked and monitored with realistic data. The default is `#X`.
+- `dataClass` states the kind of data. The default is `#MIXED`.
+
+The documentation adds that a view entity used in an application should not access more than 100 database tables, and that ATC can check these rules.
+
+Set the three annotations in every view that an application reads, with values that you have measured (11.1). This is a team rule.
+
+```abap
+@ObjectModel.usageType: {
+  sizeCategory:   #L,
+  serviceQuality: #C,
+  dataClass:      #MIXED
+}
+```
+
+### 11.4 Buffer a view entity only when it meets every condition and is read far more often than changed
+
+The entity buffer (3.4) has strict conditions ([view entity buffering](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_v2_view_buffering.htm)):
+
+- Every data source is a table or a view entity that allows buffering itself, down to the last layer.
+- The view has at least one key element, with at most 900 bytes for the combined key.
+- No input parameters, no session variables other than `$session.client`, and no calculations that depend on something other than the database content.
+- No tables with data aging, and no customer extensions.
+- A union gives a warning, because duplicate key values can make the buffer behave unexpectedly.
+- Several buffered layers store the same data more than once.
+
+A view that allows a buffer cannot be extended by customers, so decide between 9.3 and buffering. Buffer small, read-mostly data such as settings and texts, and only after a measurement (11.1). These are team rules.
+
+### 11.5 Keep virtual elements few, and never rely on them in ABAP SQL
+
+A virtual element of a projection view is not stored on the database. It is calculated at runtime, usually in ABAP classes, and ABAP SQL reads it as an initial value ([virtual elements](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_proj_view_virtual_element.htm), [glossary](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_virtual_element_glosry.htm)).
+
+Calculate a value in the view wherever CDS SQL can express it (section 5). Use a virtual element only for what the database cannot compute. The database cannot filter or sort on a value it does not hold, so filters on virtual elements run after the read **[verify]**. The rule is a team rule.
 
 ## 12 Testing
 
