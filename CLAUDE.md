@@ -34,6 +34,9 @@ cite rules by number.
   `## When should it be used?` → syntax/example sections →
   `## Common Mistakes` → `## Performance Considerations` →
   `## SAP Best Practices` → `## Interview Notes` → `## Related Chapters`.
+- Exempt from the section order, with their own headings:
+  `01-Introduction/README.md`, `02-CDS-Basics/Classic-vs-Modern.md` (the
+  boundary map) and the files in `Appendix/`.
 - Headings over preserved notes end in `(original note)` or
   `(original notes)`.
 - Common Mistakes items start with `- ❌`. Interview Notes use
