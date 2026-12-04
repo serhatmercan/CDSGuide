@@ -819,10 +819,11 @@ According to the ABAP Keyword Documentation ([evaluation of metadata extensions]
 - The layers rank from highest to lowest: `#CUSTOMER`, `#PARTNER`, `#INDUSTRY`, `#LOCALIZATION`, `#CORE`. An annotation in a higher layer overrides the same annotation in a lower one.
 - Annotations of a metadata extension override those of the data definition. The data definition's annotations count only where no metadata extension sets the same annotation.
 - With several metadata extensions in the same layer, the annotations of the first one found are used. The order is undefined but stable.
+- If several metadata extensions of the entity specify the same annotation, the syntax check warns, and the annotation of the first metadata extension found is used.
 - `ANNOTATE ENTITY` works for every entity except table functions.
 - Annotations in metadata extensions have no effect on activation or on ABAP runtime behaviour. Frameworks read them through an API.
 
-Never write two metadata extensions for one entity in the same layer: which one wins is not defined. Use `#CORE` for the views you own and `#CUSTOMER` to adjust views you do not own. Name the metadata extension after its entity (2.1). 3.6 covers what goes into a metadata extension. These are team rules.
+Never write two metadata extensions for one entity in the same layer: which one wins is not defined. Treat the warning as an error (14.1). Use `#CORE` for the views you own and `#CUSTOMER` to adjust views you do not own. Name the metadata extension after its entity (2.1). 3.6 covers what goes into a metadata extension. These are team rules.
 
 ```abap
 @Metadata.layer: #CORE
