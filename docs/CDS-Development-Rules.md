@@ -1,6 +1,6 @@
 # CDS Development Rules
 
-> 📝 **Status:** sections 0–6 adopted, sections 7–14 planned; 8 statements still to be verified, marked **[verify]**.
+> 📝 **Status:** sections 0–7 adopted, sections 8–14 planned; 9 statements still to be verified, marked **[verify]**.
 
 ## 0 Purpose and Status
 
@@ -504,7 +504,70 @@ ABAP SQL sets them when it reads the view entity. Without ABAP SQL, their conten
 
 ## 7 Aggregation and Set Operations
 
-*Planned.*
+### 7.1 Name every aggregate, and group by every other element
+
+According to the ABAP Keyword Documentation ([aggregate expressions](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_aggregate_functions_v2.htm), [GROUP BY](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_group_by_v2.htm)):
+
+- An aggregate expression in the element list needs an alias with `AS`, and the view needs a `GROUP BY` clause.
+- `GROUP BY` lists every element that is not aggregated.
+- `GROUP BY` takes the field names of the data source, not the aliases. With a join, each field carries its data source prefix.
+- Only fields and path expressions that are in the element list can be grouped.
+
+```abap
+// ✅ one row per customer; grouped by the source field, not the alias
+define view entity ZSM_I_CustomerOrderTotal
+  as select from zsm_t_sorder
+{
+  key customer          as Customer,
+  key currency          as Currency,
+      @Semantics.amount.currencyCode: 'Currency'
+      sum( net_amount ) as TotalNetAmount,
+      count(*)          as NumberOfOrders
+}
+group by customer, currency
+```
+
+Group an amount together with its currency, and a quantity with its unit. Summing across currencies or units gives a number without meaning. This last point is a team rule.
+
+### 7.2 Write `AVG` with `AS`, and keep the reference annotation on aggregated amounts and quantities
+
+According to the ABAP Keyword Documentation ([aggregate expressions](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_aggregate_functions_v2.htm), [AVG AS](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_avg_as_v2.htm)):
+
+- `AVG` must always be written as `AVG( [DISTINCT] arg AS dtype )`. The target type is `DEC`, `CURR`, `QUAN`, `DECFLOAT16`, `DECFLOAT34` or `FLTP`, never an integer type, and its value range must cover the argument.
+- An amount of type `CURR` needs the target type `CURR` with the same number of decimals.
+- If the argument carries `@Semantics.amount.currencyCode` or `@Semantics.quantity.unitOfMeasure`, the `AVG` result must carry the same annotation.
+- `MAX`, `MIN` and `SUM` keep the type of the argument, so an aggregated amount or quantity can need its reference annotation too (3.5). `COUNT` returns `INT4`.
+- Aggregates ignore null values. `COUNT` never returns null.
+
+```abap
+@Semantics.amount.currencyCode: 'Currency'
+avg( net_amount as abap.curr( 15, 2 ) ) as AverageNetAmount
+```
+
+### 7.3 Filter rows in `WHERE` and groups in `HAVING`
+
+`WHERE` is evaluated before grouping ([GROUP BY](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_group_by_v2.htm)). `HAVING` filters the grouped result. It is allowed only together with `GROUP BY`, and only `HAVING` can contain aggregates ([HAVING](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_having_clause_v2.htm)). `HAVING` supports neither `BETWEEN` nor `IS INITIAL`, and its path expressions must be to-one.
+
+Put every condition that does not depend on an aggregate into `WHERE`. Fewer rows then reach the grouping. Section 11 covers performance in general. This is a team rule.
+
+```abap
+// ✅ row filter before grouping, group filter after it
+where order_status = abap.char'C'
+group by customer, currency
+having sum( net_amount ) > $parameters.P_MinAmount
+```
+
+### 7.4 Remove duplicates only on purpose: `DISTINCT`, `INTERSECT` and `EXCEPT` compare all columns
+
+According to the ABAP Keyword Documentation:
+
+- `SELECT DISTINCT` removes duplicate rows, and all columns count, not just the key fields ([SELECT](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_select_statement_v2.htm)).
+- `INTERSECT` returns the distinct rows that are in every result set. `INTERSECT` and `EXCEPT` have no `ALL` variant ([INTERSECT](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_intersect_v2.htm), [EXCEPT](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_except_v2.htm)).
+- `EXCEPT` returns the rows of the first result set that are not in the others. The [set operators](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_set_operators.htm) page says *distinct* rows, while the `EXCEPT` page says *all* rows **[verify]**.
+- Both need `@Metadata.ignorePropagatedAnnotations: true` and follow the branch rules of `UNION` (4.7). `INTERSECT` loses the reference annotations; the first branch must state them again, and they are mandatory for `CURR` and `QUAN`.
+- The maximum number of branches depends on the database. Exceeding it prevents activation.
+
+Duplicates in a view usually come from a to-many path or join (4.5). Fix that cause instead of hiding it with `DISTINCT`. Use `INTERSECT` and `EXCEPT` only where the requirement is a set comparison of whole rows. These are team rules. The version callout of 4.7 applies.
 
 ## 8 Access Control
 
