@@ -518,8 +518,10 @@ where valid_from <= $parameters.P_KeyDate
 | `#SYSTEM_TIME` | `sy-uzeit` |
 | `#SYSTEM_LANGUAGE` | `sy-langu` |
 | `#USER` | `sy-uname` |
+| `#USER_DATE` | not stated; see below |
+| `#USER_TIMEZONE` | not stated; see below |
 
-The page says that in a view entity, a missing or wrong value is a syntax error. The [ABAP annotation definitions](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_annotations_abap_ddla.htm) list two more values, `#USER_DATE` and `#USER_TIMEZONE`. Whether a view entity accepts them is not stated on the pages checked **[verify]**. Until that is settled, use the five values above.
+The page says that in a view entity, a missing or wrong value is a syntax error. It lists only the first five values. The [ABAP annotation definitions](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_annotations_abap_ddla.htm) add `#USER_DATE` and `#USER_TIMEZONE`, without naming a system field. A view entity with one parameter for each activated in Standard ABAP and ABAP for Cloud Development. The [system fields](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abensystem_fields.htm) page describes `sy-datlo` as the user date and `sy-zonlo` as the user time zone; that these fill the two parameters is an inference **[verify]**.
 
 The documentation calls such a parameter generally preferable to reading the session variable directly ([built-in session variables](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_session_var_builtin_v2.htm)). The caller can then override the value, and a test can pass a fixed one.
 
