@@ -466,6 +466,7 @@ An input parameter is declared after `WITH PARAMETERS` and read inside the view 
 According to the ABAP Keyword Documentation ([parameters](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_f1_param.htm)):
 
 - A parameter has an elementary type.
+- A service binding accepts only parameters typed with a data element or a simple type, not with a built-in dictionary type such as `abap.dats` (10.4). Type parameters with a data element, such as `zsm_e_keydate`. That typing is a team rule for all views.
 - Optional input parameters and replacement values cannot be defined. Every caller must supply every parameter, unless ABAP SQL fills it implicitly (6.2).
 
 Use a parameter where the caller decides the value, for example a key date that may lie in the past. Use a session variable only where the value is the session's own context and no caller should change it. A parameter also blocks the entity buffer (3.4), so do not add one without a need. The choice is a team rule.
@@ -474,11 +475,13 @@ Use a parameter where the caller decides the value, for example a key date that 
 // ✅ the caller chooses the key date
 define view entity ZSM_I_PriceAtDate
   with parameters
-    P_KeyDate : abap.dats
+    P_KeyDate : zsm_e_keydate
   as select from zsm_t_price
 {
   key material   as Material,
-      net_price  as NetPrice
+      @Semantics.amount.currencyCode: 'Currency'
+      net_price  as NetPrice,
+      currency   as Currency
 }
 where valid_from <= $parameters.P_KeyDate
   and valid_to   >= $parameters.P_KeyDate
@@ -504,7 +507,7 @@ The documentation calls such a parameter generally preferable to reading the ses
 // ✅ defaults to today in ABAP SQL, yet a caller or a test can pass another date
 with parameters
   @Environment.systemField: #SYSTEM_DATE
-  P_KeyDate : abap.dats
+  P_KeyDate : zsm_e_keydate
 ```
 
 ### 6.3 Pass every parameter explicitly when a CDS entity reads a parameterized entity
@@ -517,11 +520,12 @@ The actual parameters follow the entity name with a colon, `entity( pname : valu
 // ✅ the outer view hands its own key date down
 define view entity ZSM_C_PriceAtDate
   with parameters
-    P_KeyDate : abap.dats
+    P_KeyDate : zsm_e_keydate
   as select from ZSM_I_PriceAtDate( P_KeyDate : $parameters.P_KeyDate )
 {
   key Material,
-      NetPrice
+      NetPrice,
+      Currency
 }
 ```
 
