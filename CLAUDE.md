@@ -1,6 +1,7 @@
 # CLAUDE.md — CDSGuide
 
-Coding rules: docs/CDS-Development-Rules.md (planned; until it exists, follow the existing chapters).
+Coding rules: docs/CDS-Development-Rules.md (sections 0–2 adopted;
+for the planned sections 3–14, follow the existing chapters).
 ABAP code follows ABAPGuide's docs/ABAP-Development-Rules.md
 (https://github.com/serhatmercan/ABAPGuide/blob/master/docs/ABAP-Development-Rules.md);
 cite rules by number.
