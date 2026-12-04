@@ -84,8 +84,8 @@ A table function moves the logic into an AMDP method. The method is database-spe
 According to the [ABAP Keyword Documentation](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_f1_define_table_function.htm):
 
 - `IMPLEMENTED BY METHOD` names an AMDP function method. The AMDP class declares that method `FOR TABLE FUNCTION`.
-- A table function is client-dependent by default (`@ClientHandling.type: #CLIENT_DEPENDENT`). It then needs an explicit client field as its first element, and an input parameter with `@Environment.systemField: #CLIENT` ([client handling](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_func_client_handling.htm)).
-- It needs a database that supports AMDP.
+- A table function is client-dependent by default (`@ClientHandling.type: #CLIENT_DEPENDENT`). Its element list must then start with an explicit client field of type `CLNT`. For the client value, the documentation advises an input parameter of type `CLNT` annotated with `@Environment.systemField: #CLIENT` ([client handling](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_func_client_handling.htm)).
+- It can only be used in a database system that supports AMDP ([table functions](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_table_functions.htm)).
 
 Whether table functions are available in ABAP for Cloud Development is not stated on the pages checked **[verify]**. The AMDP class follows the ABAPGuide rules (0.2) and the class row of ABAPGuide Rule 2.6. The "only when" is a team rule.
 
@@ -100,6 +100,14 @@ This is a team rule.
 A reader must know whether an example is a DDIC-based view or a view entity before copying it. Chapters do this with the `CDS generation` note defined in CLAUDE.md. Generation-neutral chapters carry no such note.
 
 This is a team rule, the CDS counterpart of ABAPGuide Rule 1.4.
+
+### 1.7 Build on released SAP views, not on SAP tables
+
+A released API is a repository object, or part of one, that SAP releases for access in ABAP Cloud. The release combines a release contract with the visibility for a restricted ABAP language version ([released API](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abenreleased_api_glosry.htm)). The C1 contract ensures a stable public interface of released APIs for system-internal use ([C1 contract](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abenc1_contract_glosry.htm), [release contracts](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abenrelease_contract_glosry.htm)).
+
+Read SAP data in your own views through the released `I_` views where they exist, not through SAP's tables. A released view keeps its interface stable, while a table layout can change. [ABAPGuide Rule 7.2](https://github.com/serhatmercan/ABAPGuide/blob/master/docs/ABAP-Development-Rules.md#72-read-through-released-cds-views-where-they-exist) sets the same rule for ABAP SQL. Check the release state of a view in your system before you build on it, and never assume that a view is released because its name starts with `I_`. In Standard ABAP, this is a team rule.
+
+> 💡 A view built on a released view can reuse the released view's access control through inheritance (8.5).
 
 ---
 
