@@ -407,6 +407,8 @@ where order_status = 'C'
 
 A `CASE` whose `WHEN` branches all fail and that has no `ELSE` returns null ([simple CASE](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_simple_case_expression_v2.htm), [searched CASE](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_searched_case_expr_v2.htm)). Write the `ELSE`, even as `else null`, so that the reader sees the fallback was intended. That last point is a team rule.
 
+The [CASE](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_case_expression_v2.htm) syntax names `ELSE NULL` as a branch of its own. In activation tests in Standard ABAP and ABAP for Cloud Development, `else null` activated, while `null` in a `THEN` branch and `cast( null as … )` were rejected with `Unexpected keyword "null"`. Write `null` only as `else null`.
+
 ### 5.4 Plan for null values
 
 Null values reach a view through left outer joins and path expressions (4.6). According to the ABAP Keyword Documentation:
