@@ -69,12 +69,16 @@ cite rules by number.
   directly above. Lookup collections that cannot activate as a whole get
   `> ⚠️ **CONCEPTUAL CATALOGUE — <why>.**`. Complete examples need no label.
 - Comments: `//` in CDS DDL/DCL, `"` in ABAP. Never mix them.
-- Placeholders use `ZSM_` plus an infix, upper case in CDS: `ZSM_I_`
-  view/entity, `ZSM_C_` consumption/projection, `ZSM_V_` sqlViewName
-  (max. 16 characters), `ZSM_T_` table, `ZSM_F_` table function,
-  `ZSM_CL_` class, `ZSM_DCL_` role; ABAP reports `zsm_p_`.
-- `ZSD_*` and `ZSM_CDS_*` are not allowed; existing ones are renamed in
-  the chapter pass.
+- Object names, CDS and ABAP alike, follow the object naming table of
+  ABAPGuide Rule 2.6
+  (https://github.com/serhatmercan/ABAPGuide/blob/master/docs/ABAP-Development-Rules.md#26-name-development-objects-by-the-object-naming-table):
+  for example `ZSM_I_SalesOrder`, `ZSM_C_SalesOrder`, `ZSM_TF_` table
+  functions, `ZSM_SQ_` for `sqlViewName`, access controls and metadata
+  extensions named after their entity, tables `zsm_t_` (lower case, also
+  in CDS sources), classes `zcl_zsm_`, reports `zsm_r_`.
+- Prefixes outside Rule 2.6 are not allowed: `ZSD_*`, `ZSM_CDS_*`,
+  `ZSM_CL_`, `ZSM_DCL_`, `ZSM_V_` for `sqlViewName`, `ZSM_F_` and
+  `zsm_p_`. Existing ones are renamed in the chapter pass.
 - View-entity element aliases are CamelCase (`matnr as Material`). Mark
   key elements with `key`.
 - ABAP naming per ABAPGuide Rules 2.1–2.6. Existing examples are
@@ -82,7 +86,7 @@ cite rules by number.
   their construct but use current naming.
 - A security-relevant read (`WITH PRIVILEGED ACCESS`, generated SQL view)
   is always shown next to the access-controlled alternative.
-- Example data: new examples and all view-entity examples read `ZSM_T_`
+- Example data: new examples and all view-entity examples read `zsm_t_`
   tables or released `I_` views, so they can be activated on-premise and
   on SAP BTP. Classic original examples keep their tables and are
   verified on-premise only.
