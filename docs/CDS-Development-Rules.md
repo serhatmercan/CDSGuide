@@ -36,7 +36,7 @@ Examples also leave out the header annotations that 3.1 and 3.2 require on every
 
 ## 1 Generation and Object Choice
 
-> **Lifecycle:** `CURRENT / RECOMMENDED`. CDS has two generations of views: classic DDIC-based views and view entities. The boundary map is [Classic vs Modern CDS](../02-CDS-Basics/Classic-vs-Modern.md).
+CDS has two generations of views: classic DDIC-based views and view entities. The boundary map is [Classic vs Modern CDS](../02-CDS-Basics/Classic-vs-Modern.md).
 
 ### 1.1 Write new CDS views as view entities
 
@@ -249,6 +249,8 @@ The CDS syntax check does not evaluate what a framework-specific annotation mean
 
 Annotations such as `@ObjectModel.transactionalProcessingEnabled` and `@ObjectModel.writeActivePersistence` belong to the transactional model that came before RAP **[verify]**. New transactional applications describe behaviour in RAP, which is outside the scope of CDSGuide. Keep these annotations in existing views only. This is a team rule.
 
+---
+
 ## 4 Data Modelling: Associations, Joins and Path Expressions
 
 ### 4.1 Model relationships as associations; join only what every row needs
@@ -352,6 +354,8 @@ _Text
 ```
 
 Annotations that mark text elements for frameworks, such as `@ObjectModel.text.association`, are not on the pages checked for this rule.
+
+---
 
 ## 5 Expressions and Built-In Functions
 
@@ -457,6 +461,8 @@ currency as Currency
 
 Whether this example activates as written is checked in the activation phase **[verify]**.
 
+---
+
 ## 6 Parameters and Session Variables
 
 ### 6.1 Use a parameter for a value the caller chooses, a session variable for the caller's context
@@ -550,6 +556,8 @@ ABAP SQL sets them when it reads the view entity. Without ABAP SQL, their conten
 
 > 💡 Client handling in a view entity is implicit through `$session.client` (3.3). Do not filter on the client yourself.
 
+---
+
 ## 7 Aggregation and Set Operations
 
 ### 7.1 Name every aggregate, and group by every other element
@@ -616,6 +624,8 @@ According to the ABAP Keyword Documentation:
 - The maximum number of branches depends on the database. Exceeding it prevents activation.
 
 Duplicates in a view usually come from a to-many path or join (4.5). Fix that cause instead of hiding it with `DISTINCT`. Use `INTERSECT` and `EXCEPT` only where the requirement is a set comparison of whole rows. These are team rules. The version callout of 4.7 applies.
+
+---
 
 ## 8 Access Control
 
@@ -760,6 +770,8 @@ Path expressions are allowed in access conditions. The ABAP Keyword Documentatio
 
 Expose the fields that the roles need, such as the sales organization or the company code, as elements of the entity. A condition on an element is also easier to review than one on a path. The last point is a team rule.
 
+---
+
 ## 9 Extensions and Metadata Extensions
 
 ### 9.1 Extend a view you do not own; never copy it to change it
@@ -834,6 +846,8 @@ annotate entity ZSM_C_SalesOrder with
 }
 ```
 
+---
+
 ## 10 Service Exposure
 
 A service definition (`DEFINE SERVICE`) names the CDS entities that a business service exposes. A service binding binds it to a protocol and publishes it ([service definitions](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_service_definitions.htm), [service bindings](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_service_bindings.htm)). The behaviour of a RAP business object is out of scope here (1.5).
@@ -880,6 +894,8 @@ Activating a service binding checks, among other things, that every exposed enti
 So keys, cardinalities and parameter types belong in the views (4.2, 4.3, 6.1) before the service exists. A binding that fails activation points to the view, not to the service definition.
 
 A provider contract (`PROVIDER CONTRACTS`) makes the syntax check of a service definition stricter for one scenario. It must match the binding type, and the C0 release of a service definition requires one ([provider contracts](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abensrvd_provider_contract.htm)). State it where the documentation of your release offers one for your scenario. This last point is a team rule.
+
+---
 
 ## 11 Performance
 
@@ -932,6 +948,8 @@ A virtual element of a projection view is not stored on the database. It is calc
 
 Calculate a value in the view wherever CDS SQL can express it (section 5). Use a virtual element only for what the database cannot compute. The database cannot filter or sort on a value it does not hold, so filters on virtual elements run after the read **[verify]**. The rule is a team rule.
 
+---
+
 ## 12 Testing
 
 ### 12.1 Test a view with the CDS test environment and data the test brings
@@ -980,6 +998,8 @@ A role is code that decides which rows a user sees (section 8). An error in it s
 When ABAP Unit redirects a read of a CDS entity with `cl_osql_replace`, the access conditions of the entity are still evaluated, and roles of the redirection target are ignored ([CL_OSQL_REPLACE](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencl_osql_replace.htm)). A redirection therefore does not switch access control off. The CDS test environment also offers support for testing access controls, but its methods are not described on the pages checked **[verify]**.
 
 The ABAP code that checks authorizations itself follows [ABAPGuide Rule 8.17](https://github.com/serhatmercan/ABAPGuide/blob/master/docs/ABAP-Development-Rules.md#817-put-authorization-checks-behind-an-interface-test-the-business-logic-with-a-double-and-the-check-with-the-abap-unit-authorization-test-environment). A test that switches access control off says why in a comment, as a privileged read does (8.7). These are team rules.
+
+---
 
 ## 13 Comments and Formatting
 
@@ -1041,6 +1061,8 @@ These are team rules.
       _Customer
 }
 ```
+
+---
 
 ## 14 Quality Gates and AI Assistance
 
