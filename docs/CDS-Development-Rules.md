@@ -1,6 +1,6 @@
 # CDS Development Rules
 
-> 📝 **Status:** sections 0–5 adopted, sections 6–14 planned; 8 statements still to be verified, marked **[verify]**.
+> 📝 **Status:** sections 0–6 adopted, sections 7–14 planned; 8 statements still to be verified, marked **[verify]**.
 
 ## 0 Purpose and Status
 
@@ -417,7 +417,90 @@ The guard is a team rule.
 
 ## 6 Parameters and Session Variables
 
-*Planned.*
+### 6.1 Use a parameter for a value the caller chooses, a session variable for the caller's context
+
+An input parameter is declared after `WITH PARAMETERS` and read inside the view as `$parameters.pname` ([parameter list](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_parameter_list_v2.htm)). A session variable such as `$session.user` or `$session.system_date` holds the context of the current session ([session variables](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_session_variable_v2.htm)).
+
+According to the ABAP Keyword Documentation ([parameters](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_f1_param.htm)):
+
+- A parameter has an elementary type.
+- Optional input parameters and replacement values cannot be defined. Every caller must supply every parameter, unless ABAP SQL fills it implicitly (6.2).
+
+Use a parameter where the caller decides the value, for example a key date that may lie in the past. Use a session variable only where the value is the session's own context and no caller should change it. A parameter also blocks the entity buffer (3.4), so do not add one without a need. The choice is a team rule.
+
+```abap
+// ✅ the caller chooses the key date
+define view entity ZSM_I_PriceAtDate
+  with parameters
+    P_KeyDate : abap.dats
+  as select from zsm_t_price
+{
+  key material   as Material,
+      net_price  as NetPrice
+}
+where valid_from <= $parameters.P_KeyDate
+  and valid_to   >= $parameters.P_KeyDate
+```
+
+### 6.2 Fill context parameters with `@Environment.systemField`
+
+`@Environment.systemField` on a parameter names the system field whose value ABAP SQL passes when the caller gives no actual parameter ([parameter annotations](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_f1_parameter_annotations.htm)):
+
+| Value | Filled from |
+|---|---|
+| `#CLIENT` | `sy-mandt`; an explicit actual parameter is not allowed |
+| `#SYSTEM_DATE` | `sy-datum` |
+| `#SYSTEM_TIME` | `sy-uzeit` |
+| `#SYSTEM_LANGUAGE` | `sy-langu` |
+| `#USER` | `sy-uname` |
+
+Any other value, or the annotation without a value, is a syntax error in a view entity. The documentation calls such a parameter generally preferable to reading the session variable directly ([built-in session variables](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_session_var_builtin_v2.htm)). The caller can then override the value, and a test can pass a fixed one.
+
+```abap
+// ✅ defaults to today in ABAP SQL, yet a caller or a test can pass another date
+with parameters
+  @Environment.systemField: #SYSTEM_DATE
+  P_KeyDate : abap.dats
+```
+
+### 6.3 Pass every parameter explicitly when a CDS entity reads a parameterized entity
+
+`@Environment.systemField` acts only in ABAP SQL. When one CDS entity selects from another, the annotation has no effect, and actual parameters must be specified explicitly ([parameter annotations](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_f1_parameter_annotations.htm)).
+
+The actual parameters follow the entity name with a colon, `entity( pname : value )`, while ABAP SQL writes `entity( pname = value )`. Literals, parameters, session variables and enumerated constants are allowed, and the types should match exactly ([parameters in SELECT](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_select_parameters_v2.htm)).
+
+```abap
+// ✅ the outer view hands its own key date down
+define view entity ZSM_C_PriceAtDate
+  with parameters
+    P_KeyDate : abap.dats
+  as select from ZSM_I_PriceAtDate( P_KeyDate : $parameters.P_KeyDate )
+{
+  key Material,
+      NetPrice
+}
+```
+
+Pass a parameter of the outer view rather than a session variable. Otherwise the outer view loses the override that 6.2 gives. This is a team rule.
+
+### 6.4 Pick the session variable by its meaning
+
+The built-in session variables in a view entity are these ([built-in session variables](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_session_var_builtin_v2.htm)):
+
+| Variable | Value of | Type |
+|---|---|---|
+| `$session.user` | `sy-uname` | `CHAR` |
+| `$session.client` | `sy-mandt`, or the client of `USING CLIENT` | `CLNT(3)` |
+| `$session.system_language` | `sy-langu` | `LANG(1)` |
+| `$session.system_date` | `sy-datum` | `DATS(8)` |
+| `$session.user_timezone` | `sy-zonlo` | `CHAR(6)` |
+| `$session.user_date` | `sy-datlo` | `DATS(8)` |
+
+ABAP SQL sets them when it reads the view entity. Without ABAP SQL, their content is undefined, except on SAP HANA.
+
+`system_date` and `user_date` come from different system fields, the system date and the user's local date. Decide which one the business meaning needs, and use a parameter (6.1) where neither fits. `system_language` holds the one-character internal language key, not the two-letter ISO code. These choices are team rules.
+
+> 💡 Client handling in a view entity is implicit through `$session.client` (3.3). Do not filter on the client yourself.
 
 ## 7 Aggregation and Set Operations
 
