@@ -1,6 +1,6 @@
 # CDS Development Rules
 
-> 📝 **Status:** sections 0–4 adopted, sections 5–14 planned; 6 statements still to be verified, marked **[verify]**.
+> 📝 **Status:** sections 0–5 adopted, sections 6–14 planned; 8 statements still to be verified, marked **[verify]**.
 
 ## 0 Purpose and Status
 
@@ -318,7 +318,102 @@ A cross join combines every row with every row. Use it only when that combinatio
 
 ## 5 Expressions and Built-In Functions
 
-*Planned.*
+### 5.1 Cast to a data element when the result needs meaning, to a built-in type otherwise
+
+`CAST` accepts a CDS type, a data element or a built-in dictionary type (`abap.xxx`) as its target ([CAST](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_cast_expression_v2.htm)). The documentation gives these rules:
+
+- A cast to a data element or CDS type takes over its semantic properties, such as the field labels.
+- `PRESERVING TYPE` changes only those semantic properties. It requires that the built-in type, length and decimals match exactly.
+- A cast to the same type and length without `PRESERVING TYPE` gives a syntax warning.
+- `FLTP` cannot be cast to other numeric types.
+- A target of type `CURR` or `QUAN` needs a currency or unit reference (3.5).
+
+```abap
+// ✅ result carries the labels of the data element
+cast( order_type as zsm_e_order_type preserving type ) as OrderType,
+
+// ✅ technical result, no labels needed
+cast( quantity as abap.dec( 13, 3 ) ) as QuantityDecimal
+```
+
+### 5.2 Write typed literals
+
+The ABAP Keyword Documentation says that typed literals (`abap.char'A'`, `abap.int4'10'`) should be used instead of untyped ones in view entities. The type is then visible and checked ([typed literals](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_typed_literal_v2.htm)). They are allowed wherever untyped literals are, except in the ON condition of an association.
+
+```abap
+// ✅ the literal's type is explicit
+where order_status = abap.char'C'
+
+// ❌ untyped literal
+where order_status = 'C'
+```
+
+> ⚠️ **VERSION-DEPENDENT: typed literals.** Check the ABAP Keyword Documentation of your release before using them.
+
+### 5.3 Use `COALESCE` for a fallback value and `CASE` for a decision; give `CASE` an `ELSE`
+
+`COALESCE( arg1, arg2 )` takes exactly two arguments and returns `arg2` when `arg1` is null ([COALESCE](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_coalesce_expression_v2.htm)). Use it where a missing value only needs a replacement. Use `CASE` where the value depends on conditions.
+
+A `CASE` whose `WHEN` branches all fail and that has no `ELSE` returns null ([CASE](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_case_expression_v2.htm)). Write the `ELSE`, even as `else null`, so that the reader sees the fallback was intended. That last point is a team rule.
+
+### 5.4 Plan for null values
+
+Null values reach a view through left outer joins and path expressions (4.6). According to the ABAP Keyword Documentation:
+
+- An arithmetic expression with a null operand is null ([arithmetic expressions](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_arithmetic_expression_v2.htm)).
+- SQL functions return null for a null argument, except `COALESCE` ([SQL functions](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_sql_functions_v2.htm)).
+- `IS NULL` and `IS NOT NULL` test for it ([IS NULL](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_cond_expr_null_v2.htm)).
+
+Decide for each element that can become null whether the consumer should see null or a replacement. Replace it with `COALESCE` where null has no meaning. Note that ABAP SQL places the initial value in the target when it reads a null value **[verify]**. This is a team rule.
+
+### 5.5 Choose the error behaviour of date functions deliberately
+
+`DATS_ADD_DAYS` and `DATS_ADD_MONTHS` take a third parameter, `on_error`, as a case-sensitive literal ([date functions](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_date_functions_v2.htm)):
+
+| Value | On an invalid date |
+|---|---|
+| `'FAIL'` | Raises an exception |
+| `'NULL'` | Returns null |
+| `'INITIAL'` | Returns the initial value |
+| `'UNCHANGED'` | Returns the date unchanged |
+
+Choose `'FAIL'` where an invalid date means broken data that must stop the read. Choose `'NULL'` where the consumer can handle a missing result. `'INITIAL'` hides the error behind a valid-looking value, so use it only when the consumer treats the initial date as "none".
+
+The same page documents `DATN_*` functions for the type `DATN`. Use them for that type. The choice between the values is a team rule.
+
+### 5.6 Choose the error handling of currency and unit conversion deliberately
+
+`CURRENCY_CONVERSION` needs `amount`, `source_currency`, `target_currency` and `exchange_rate_date`. `UNIT_CONVERSION` needs `quantity`, `source_unit` and `target_unit`. Both take an optional `error_handling` with the values below ([unit and currency conversion](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_conv_func_unit_curr_v2.htm)):
+
+| Value | Behaviour |
+|---|---|
+| `'FAIL_ON_ERROR'` | Default; the read fails |
+| `'SET_TO_NULL'` | The result is null |
+| `'KEEP_UNCONVERTED'` | The unconverted value is returned |
+
+State `error_handling` even when you want the default, so the reader sees the decision. Avoid `'KEEP_UNCONVERTED'` in totals: it adds values in different currencies or units without warning. Pass the exchange rate date as a parameter or a document date, not `$session.system_date`, unless the current rate is really meant (section 6). The parameter `client` must not be a field of the data source.
+
+These choices are team rules. The facts are from the documentation.
+
+### 5.7 Divide decimals with `DIVISION` and keep zero out of every divisor
+
+According to the ABAP Keyword Documentation ([arithmetic expressions](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_arithmetic_expression_v2.htm), [numeric functions](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_sql_functions_numeric_v2.htm)):
+
+- The operator `/` with two integers returns `DECFLOAT34`.
+- `DIVISION( arg1, arg2, dec )` returns a decimal number with `dec` decimal places and is the recommended function for decimal division.
+- `DIV( arg1, arg2 )` returns an integer. Its sign rules differ from ABAP's `DIV`.
+- The right operand of `/`, and the second argument of `DIV`, must not be 0.
+
+What happens at runtime when a divisor is 0 is not described on the pages checked **[verify]**. Guard every divisor that can be 0 with `CASE`.
+
+```abap
+case when quantity is initial
+     then null
+     else division( net_amount, quantity, 2 )
+end as NetPricePerUnit
+```
+
+The guard is a team rule.
 
 ## 6 Parameters and Session Variables
 
