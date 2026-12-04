@@ -145,7 +145,7 @@ The ABAP Keyword Documentation recommends an underscore as the first character o
 
 ```abap
 // ✅ named, with a leading underscore
-association [0..1] to ZSM_I_Customer as _Customer
+association of many to one ZSM_I_Customer as _Customer
   on $projection.Customer = _Customer.Customer
 ```
 
