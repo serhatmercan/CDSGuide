@@ -1,6 +1,6 @@
 # CDS Development Rules
 
-> 📝 **Status:** sections 0–8 adopted, sections 9–14 planned; 9 statements still to be verified, marked **[verify]**.
+> 📝 **Status:** sections 0–9 adopted, sections 10–14 planned; 10 statements still to be verified, marked **[verify]**.
 
 ## 0 Purpose and Status
 
@@ -692,7 +692,76 @@ Expose the fields that the roles need, such as the sales organization or the com
 
 ## 9 Extensions and Metadata Extensions
 
-*Planned.*
+### 9.1 Extend a view you do not own; never copy it to change it
+
+A CDS view extension adds to an existing view. It cannot change, overwrite or delete the view's elements, and it lives in a DDL source of its own ([CDS entity extensions](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_view_extension.htm)). The original view stays SAP's or its owner's, and an upgrade does not overwrite the addition.
+
+A copy, by contrast, stops receiving the owner's corrections. Extend the view instead, as long as the extension can express the change. This is a team rule.
+
+In a restricted ABAP language version, such as ABAP for Cloud Development, only views released under the C0 contract for extensions can be extended ([CDS entity extensions](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_view_extension.htm)).
+
+### 9.2 Extend a view entity with `EXTEND VIEW ENTITY`, a DDIC-based view with `EXTEND VIEW`
+
+According to the ABAP Keyword Documentation ([view extensions](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_view_extend.htm)):
+
+- `EXTEND VIEW` creates a DDIC append view and is the statement for DDIC-based views. On a view entity it activates for compatibility, but the syntax specific to view entities is not supported there.
+- `EXTEND VIEW ENTITY` is recommended for view entities and projection views. It creates no append view, has a single name, which is also its repository name, and allows no header annotations.
+
+Name a view entity extension with `ZSM_XV_` (2.1). An existing `EXTEND VIEW` on a DDIC-based view stays as it is (1.2).
+
+> ⚠️ **VERSION-DEPENDENT: `EXTEND VIEW ENTITY`.** Check the ABAP Keyword Documentation of your release.
+
+### 9.3 Decide in every view how it may be extended
+
+`@AbapCatalog.viewEnhancementCategory` states which extensions a view entity allows ([view entity annotations](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_view_entity_anno.htm)):
+
+| Value | Allows |
+|---|---|
+| `#PROJECTION_LIST` | Elements and associations added to the element list. The default. Not for views with aggregates or set operators |
+| `#GROUP_BY` | Extensions of a view with aggregates; only together with `#PROJECTION_LIST` |
+| `#UNION` | Extensions of a view with `UNION`, `INTERSECT` or `EXCEPT`; only together with `#PROJECTION_LIST` |
+| `#NONE` | No extension; cannot be combined. Required for views with `LRAW` or `LCHR` elements |
+
+The same page documents `@AbapCatalog.extensibility.dataSources`, an allowlist of data sources and associations that extensions may use. Their targets must have a maximum cardinality of one, and the list is not allowed in union views.
+
+Write the category in every view. Use `#NONE` unless the view is meant to be extended, as ABAPGuide Rule 7.23 asks for tables. Without the annotation, the default `#PROJECTION_LIST` applies. This is a team rule.
+
+```abap
+// ✅ an aggregating view that partners may extend
+@AbapCatalog.viewEnhancementCategory: [#PROJECTION_LIST, #GROUP_BY]
+
+// ✅ a view that no one should extend
+@AbapCatalog.viewEnhancementCategory: [#NONE]
+```
+
+> ⚠️ `@Metadata.allowExtensions` is the prerequisite for metadata extensions (3.6). The pages checked do not connect it with view extensions, which the enhancement category above governs **[verify]**.
+
+### 9.4 Give added elements names that cannot clash
+
+An extension shares the element namespace of the view it extends. SAP can add elements to its own view later, and a second extension can add elements too. Start the alias of every added element and association with `ZZ`, followed by CamelCase, such as `ZZPriority` or `_ZZPriorityText`. The table fields behind them come from append structures or extension includes. [ABAPGuide Rule 7.23](https://github.com/serhatmercan/ABAPGuide/blob/master/docs/ABAP-Development-Rules.md#723-give-every-custom-table-and-structure-a-deliberate-enhancement-category) covers the enhancement category that allows them.
+
+The pages checked state no naming rule for extension elements. This is a team rule.
+
+### 9.5 Write one metadata extension per entity and layer
+
+According to the ABAP Keyword Documentation ([evaluation of metadata extensions](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_meta_data_extension_eval.htm), [ANNOTATE ENTITY](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_f1_annotate_view.htm)):
+
+- The layers rank from highest to lowest: `#CUSTOMER`, `#PARTNER`, `#INDUSTRY`, `#LOCALIZATION`, `#CORE`. An annotation in a higher layer overrides the same annotation in a lower one.
+- Annotations of a metadata extension override those of the data definition. The data definition's annotations count only where no metadata extension sets the same annotation.
+- With several metadata extensions in the same layer, the annotations of the first one found are used. The order is undefined but stable.
+- `ANNOTATE ENTITY` works for every entity except table functions.
+- Annotations in metadata extensions have no effect on activation or on ABAP runtime behaviour. Frameworks read them through an API.
+
+Never write two metadata extensions for one entity in the same layer: which one wins is not defined. Use `#CORE` for the views you own and `#CUSTOMER` to adjust views you do not own. Name the metadata extension after its entity, as CLAUDE.md requires. 3.6 covers what goes into a metadata extension. These are team rules.
+
+```abap
+@Metadata.layer: #CORE
+annotate entity ZSM_C_SalesOrder with
+{
+  @UI.lineItem: [{ position: 10 }]
+  SalesOrder;
+}
+```
 
 ## 10 Service Exposure
 
