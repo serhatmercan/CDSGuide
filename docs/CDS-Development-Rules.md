@@ -1,6 +1,6 @@
 # CDS Development Rules
 
-> 📝 **Status:** all sections adopted; 13 statements still to be verified, marked **[verify]**.
+> 📝 **Status:** all sections adopted; 11 statements still to be verified, marked **[verify]**.
 
 ## 0 Purpose and Status
 
