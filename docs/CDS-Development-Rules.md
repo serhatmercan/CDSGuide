@@ -1,6 +1,6 @@
 # CDS Development Rules
 
-> 📝 **Status:** sections 0–7 adopted, sections 8–14 planned; 9 statements still to be verified, marked **[verify]**.
+> 📝 **Status:** sections 0–8 adopted, sections 9–14 planned; 9 statements still to be verified, marked **[verify]**.
 
 ## 0 Purpose and Status
 
@@ -571,7 +571,124 @@ Duplicates in a view usually come from a to-many path or join (4.5). Fix that ca
 
 ## 8 Access Control
 
-*Planned.*
+CDS access control restricts the rows that ABAP SQL reads from a CDS entity. A CDS role, written in a DCL source, holds access rules. When ABAP SQL reads an entity that has a role, the conditions of the role are added to the read as an extra selection condition ([access control](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_access_control.htm)). Rule 3.1 covers `@AccessControl.authorizationCheck`. ABAPGuide Rules 8.1 to 8.3 cover authorization checks in ABAP.
+
+### 8.1 Write a role for every entity that ABAP SQL reads and that holds restricted data
+
+According to the ABAP Keyword Documentation ([access control](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_access_control.htm), [DEFINE ROLE](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_f1_define_role.htm)):
+
+- Access control applies only to the entry-level entity that ABAP SQL reads. The roles of an entity that serves as a data source of another entity are not considered when the wrapping entity is read.
+- Access control is not inherited automatically to higher layers of a data model.
+- Each role needs its own DCL source, and `DEFINE ROLE` needs `@MappingRole: true`. A role applies to every user implicitly; it is not assigned per user.
+
+So every view that consumers read directly needs its own role, even when the views below it are protected. Name the DCL source after its entity (2.1), mark the entity `#CHECK` (3.1), and write the role in the same change as the view. These are team rules.
+
+```abap
+@EndUserText.label: 'Sales orders by sales organization'
+@MappingRole: true
+define role ZSM_C_SalesOrder {
+  grant select on ZSM_C_SalesOrder
+    where ( SalesOrganization ) = aspect pfcg_auth( <auth_object>, <auth_field>, actvt = '03' );
+}
+```
+
+`<auth_object>` and `<auth_field>` stand for the authorization object and field of your application. Do not invent one ([ABAPGuide Rule 8.2](https://github.com/serhatmercan/ABAPGuide/blob/master/docs/ABAP-Development-Rules.md#82-in-guide-examples-mark-where-the-check-belongs-never-invent-an-authorization-object)).
+
+### 8.2 Never switch access control off for data that users may not all see
+
+`#NOT_ALLOWED` makes ABAP SQL ignore every role of the entity at runtime (3.1). Despite its name, it restricts nothing. Use it only for technical data that no user restriction can apply to, and say why in a comment.
+
+Where a missing role must not mean open access, use `#MANDATORY`. Without a role, ABAP SQL access then ends in a runtime error instead of returning all rows ([view entity annotations](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_view_entity_anno.htm)). The choice is a team rule.
+
+> 🔐 An entity without a role and with the default `#NOT_REQUIRED` returns all rows to every user.
+
+### 8.3 Tie restrictions to authorization objects with `aspect pfcg_auth`
+
+A PFCG condition compares elements of the entity with the user's authorizations for an authorization object ([PFCG conditions](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_f1_cond_pfcg.htm)):
+
+- The number of elements on the left must match the number of mapped authorization fields.
+- Further fields can be given fixed values, such as `actvt = '03'`, to consider only matching authorizations.
+- Several authorizations of a user are combined with OR, the fields within one authorization with AND.
+- With empty parentheses, `( ) = aspect pfcg_auth( ... )` only asks whether the user has any matching authorization at all.
+
+A literal condition such as `where Status = 'C'` applies to every user alike. Use it for a fixed business scope, never as a substitute for a user-dependent check. This is a team rule.
+
+### 8.4 Write `=` in PFCG and user conditions; use `?=` only by design
+
+With the operator `?=`, a PFCG condition is also true when all its elements are null or initial, even for a user without the authorization ([PFCG conditions](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_f1_cond_pfcg.htm)). A user condition such as `CreatedBy ?= aspect user` behaves the same way ([user conditions](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_f1_cond_user.htm)).
+
+A full authorization (`*`) for a field creates no condition for that element, so all values pass, including null. Add `and <element> is not null` where null rows must stay hidden.
+
+Use `=`. Write `?=` only where an empty value means "not restricted" by design, and say so in a comment. This is a team rule.
+
+> 🔐 Rows with an empty organizational field are visible to every user under `?=`. Check whether such rows exist before you choose it.
+
+### 8.5 Reuse conditions with `inheriting conditions from entity`, not with inherited access rules
+
+A role can take over the conditions of another entity's roles with `INHERITING CONDITIONS FROM ENTITY` ([inheritance](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_f1_cond_inherit.htm)). The ABAP Keyword Documentation lists the inherited access rule (`INHERIT ... FOR GRANT SELECT ON`) as obsolete and says that inheritance conditions should be used instead ([access rules](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_dcl_role_rules.htm)).
+
+The documentation also states:
+
+- `DEFAULT TRUE` or `DEFAULT FALSE` sets the result when the source entity has no role.
+- The source entity's `#NOT_ALLOWED` is ignored by the inheritance.
+- If the inherited conditions do not match the current entity, the parent's rules are ignored. The role cannot be activated then, unless it has a full access rule.
+
+Write `default false`, so that a source entity without a role grants nothing. This is a team rule. It is the usual way to protect a view built on a released view (ABAPGuide Rule 7.2) with the released view's own roles.
+
+```abap
+grant select on ZSM_C_SalesOrder
+  where inheriting conditions from entity ZSM_I_SalesOrder default false;
+```
+
+### 8.6 Remember that access rules add up
+
+According to the ABAP Keyword Documentation ([access rules](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_dcl_role_rules.htm), [conditional rules](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_dcl_role_cond_rule.htm), [full access rule](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_dcl_role_grant_rule.htm)):
+
+- The rules for one entity are combined with OR, within one role and across roles.
+- A rule with `COMBINATION MODE AND` is combined with AND onto the result of the OR rules.
+- A full access rule, `grant select on <entity>;` without a condition, gives unrestricted access and overrides all other rules.
+- `COMBINATION MODE OR` is the default. The documentation recommends writing it for consistency.
+
+So a second role, or a delivered role, can only widen access unless it uses `COMBINATION MODE AND`. Before adding a role, read every role that exists for the entity. Never write a full access rule for data that users may not all see. These are team rules.
+
+### 8.7 Bypass access control only with a written justification, and never through the generated SQL view
+
+ABAP SQL can switch access control off ([access control](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_access_control.htm), [SELECT data source](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abapselect_data_source.htm)):
+
+- `WITH PRIVILEGED ACCESS` after a data source affects only that entity, not the entities reached through its associations.
+- `PRIVILEGED ACCESS` at the last position of the statement switches it off for the whole statement, including association traversal in path expressions. The two cannot be combined.
+
+The SQL view that a DDIC-based view generates has no access control. Reading it bypasses the roles of the CDS entity without any visible addition.
+
+Apply [ABAPGuide Rule 8.3](https://github.com/serhatmercan/ABAPGuide/blob/master/docs/ABAP-Development-Rules.md#83-use-with-privileged-access-only-with-a-written-justification): a privileged read carries a comment that says why the restriction does not apply and which check replaces it. Read the CDS entity, never its generated SQL view (1.2).
+
+```abap
+" ✅ access-controlled read: the roles of the entity apply
+SELECT FROM zsm_c_salesorder
+  FIELDS salesorder, netamount
+  INTO TABLE @DATA(orders).
+
+" ✅ privileged read with its justification
+" Privileged: the totals job aggregates across all sales organizations and
+" outputs no single document; access is limited by the job's own role.
+SELECT FROM zsm_c_salesorder WITH PRIVILEGED ACCESS
+  FIELDS salesorganization, SUM( netamount ) AS total
+  GROUP BY salesorganization
+  INTO TABLE @DATA(totals).
+
+" ❌ the generated SQL view of a DDIC-based view: no access control, no trace of it
+SELECT FROM zsm_sq_sorder
+  FIELDS *
+  INTO TABLE @DATA(all_orders).
+```
+
+> ⚠️ **VERSION-DEPENDENT: `WITH PRIVILEGED ACCESS` and `PRIVILEGED ACCESS`.** Check the ABAP Keyword Documentation of your release.
+
+### 8.8 Write conditions on elements of the protected entity
+
+Path expressions are allowed in access conditions. The ABAP Keyword Documentation advises specifying elements of the entity directly and using path expressions only in exceptional cases, because path expressions with several values can slow the query ([access conditions](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_dcl_role_conditions.htm)).
+
+Expose the fields that the roles need, such as the sales organization or the company code, as elements of the entity. A condition on an element is also easier to review than one on a path. The last point is a team rule.
 
 ## 9 Extensions and Metadata Extensions
 
