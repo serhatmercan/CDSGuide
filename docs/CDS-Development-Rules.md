@@ -1,6 +1,6 @@
 # CDS Development Rules
 
-> 📝 **Status:** sections 0–3 adopted, sections 4–14 planned; 6 statements still to be verified, marked **[verify]**.
+> 📝 **Status:** sections 0–4 adopted, sections 5–14 planned; 6 statements still to be verified, marked **[verify]**.
 
 ## 0 Purpose and Status
 
@@ -239,7 +239,82 @@ Annotations such as `@ObjectModel.transactionalProcessingEnabled` and `@ObjectMo
 
 ## 4 Data Modelling: Associations, Joins and Path Expressions
 
-*Planned.*
+### 4.1 Model relationships as associations; join only what every row needs
+
+An association becomes a join on the database only when a path expression uses it. Exposing an association in the element list without using it generates no join ([associations and joins](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_assoc_join_v2.htm)). So a view can offer many relationships and pay only for those a consumer follows.
+
+Use a join where every row of the view needs the joined data, and an association where data is optional or needed only by some consumers. The ABAP Keyword Documentation states no preference between the two, so this is a team rule.
+
+### 4.2 Always state the cardinality, and state it in words
+
+A cardinality can be written in words (`association of many to one`) or in numbers (`association [0..1]`). The ABAP Keyword Documentation recommends the words syntax and recommends always stating the cardinality. The two forms must not be mixed ([cardinality](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_cardinality_v2.htm)). Without a cardinality, the default is *many to one*. The numeric form also defaults to `[0..1]`.
+
+```abap
+// ✅ cardinality stated, in words
+association of many to one ZSM_I_Customer as _Customer
+  on $projection.Customer = _Customer.Customer
+
+// ❌ cardinality left to the default
+association to ZSM_I_Customer as _Customer
+  on $projection.Customer = _Customer.Customer
+```
+
+> ⚠️ **VERSION-DEPENDENT: cardinality in words.** Older releases know only the numeric form. Check the ABAP Keyword Documentation of your release.
+
+### 4.3 Declare the cardinality that the data really has
+
+The database optimizer relies on the declared cardinality. If the data does not match it, the result can be undefined, and the documentation shows an example where a wrong cardinality changes the number of rows ([cardinality](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_cardinality_v2.htm)). The syntax check usually only warns. Derive the cardinality from the keys of both sides, not from the data you see today.
+
+### 4.4 Expose associations for navigation, and keep their ON fields in the element list
+
+A consumer can follow an association only when the view lists it in its element list. The documentation sets two conditions for that ([associations](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_simple_association_v2.htm)):
+
+- The source fields of the ON condition must be in the element list.
+- If the ON condition uses `$projection` for a path expression, a literal or an expression of the element list, the association cannot be exposed.
+
+Write ON conditions on plain fields of the element list (`$projection.Customer`), and list the association after the fields.
+
+### 4.5 Use a to-many path only where repeated rows are intended
+
+A path expression to a target with cardinality *many* can appear in the element list ([path expressions](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_path_expression_v2.htm)). Because it becomes a left outer join, every source row is repeated once for each target row. This explanation is our reading of the join semantics, not a statement of the documentation.
+
+In `WHERE`, `HAVING`, and for non-aggregated elements next to aggregates, the documentation requires a unique result. The path must be *to one*, or the filter must make it unique with `1:` in the path attributes.
+
+Use a to-many path in the element list only in an aggregating or deliberately row-multiplying view. Otherwise filter the path down to one row. This is a team rule.
+
+### 4.6 Know the join type of each path expression
+
+A path expression in `FROM` becomes an inner join. Everywhere else it becomes a left outer join by default: the element list, `WHERE`, `HAVING`, `GROUP BY`, `CASE`, `CAST`, aggregates and functions ([path expressions](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_path_expression_v2.htm)). The attribute `[inner]` changes the default for one path step.
+
+A filter in the path expression replaces any `WITH DEFAULT FILTER` of the association. A left outer path delivers null values where no target row exists. Plan for them (5.4).
+
+```abap
+// left outer by default: orders without a customer keep their row
+_Customer.CustomerName,
+
+// inner: orders without a customer drop out
+_Customer[inner].CustomerName
+```
+
+### 4.7 Combine result sets with `UNION ALL` unless duplicates must go
+
+`UNION` removes duplicate rows across all columns, while `UNION ALL` keeps every row ([UNION](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_union_v2.htm)). Removing duplicates costs a comparison of every row. Use `UNION` only when duplicates can occur and must not. This last point is a team rule.
+
+The documentation sets these rules for a union in a view entity:
+
+- `@Metadata.ignorePropagatedAnnotations: true` must be set.
+- Every branch has the same number of elements, with compatible types. The first branch defines the names and types.
+- Key elements must match in every branch.
+- Element annotations are allowed only in the first branch.
+- An exposed association must appear in every branch with the same cardinality, position and ON logic.
+
+> ⚠️ **VERSION-DEPENDENT: `INTERSECT` and `EXCEPT`.** The documentation lists both set operators for view entities ([set operators](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_set_operators.htm)). Check the ABAP Keyword Documentation of your release before you use them.
+
+### 4.8 Write explicit ON conditions; use `CROSS JOIN` only on purpose
+
+Inner and outer joins need an ON condition, and a cross join must not have one ([joins](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_joined_data_source_v2.htm)). Path expressions and other expressions are not allowed in a join's ON condition. Compare fields, literals, parameters or session variables.
+
+A cross join combines every row with every row. Use it only when that combination is the point, for example with a one-row settings table, and say so in a comment. This is a team rule.
 
 ## 5 Expressions and Built-In Functions
 
