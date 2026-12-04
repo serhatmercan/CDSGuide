@@ -97,3 +97,5 @@ cite rules by number.
 - External links are limited to official SAP documentation (help.sap.com,
   ABAP Keyword Documentation) and the sibling guides in
   github.com/serhatmercan.
+- Clean ABAP is cited only through the ABAPGuide rule that builds on it
+  (`ABAPGuide Rule n.m`); do not link or quote it directly.
