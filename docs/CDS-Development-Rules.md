@@ -461,14 +461,14 @@ What happens at runtime when a divisor is 0 is not described on the pages checke
 
 Cast amounts and quantities to `DEC` before you divide them, and give the result its currency reference again (3.5). The guard and the casts are team rules.
 
-In the example, the guard returns 0. Whether the consumer should see a replacement value or null is decided per element (5.4); `null` is written only as `else null` (5.3).
+In the example, the guard returns null when the quantity is initial. Whether the consumer should see null or a replacement value is decided per element (5.4); `null` is written only as `else null` (5.3).
 
 ```abap
 @Semantics.amount.currencyCode: 'Currency'
-cast( case when quantity is initial
-           then cast( 0 as abap.dec( 15, 2 ) )
-           else division( cast( net_amount as abap.dec( 15, 2 ) ),
+cast( case when quantity is not initial
+           then division( cast( net_amount as abap.dec( 15, 2 ) ),
                           cast( quantity   as abap.dec( 13, 3 ) ), 2 )
+           else null
       end as abap.curr( 15, 2 ) ) as NetPricePerUnit,
 currency as Currency
 ```
