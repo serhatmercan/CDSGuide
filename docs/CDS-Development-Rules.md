@@ -1,6 +1,6 @@
 # CDS Development Rules
 
-> 📝 **Status:** all sections adopted; 9 statements still to be verified, marked **[verify]**.
+> 📝 **Status:** all sections adopted; 7 statements still to be verified, marked **[verify]**.
 
 ## 0 Purpose and Status
 
@@ -431,7 +431,7 @@ Null values reach a view through left outer joins and path expressions (4.6). Ac
 - SQL functions return null for a null argument, except `COALESCE` ([SQL functions](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_sql_functions_v2.htm)).
 - `IS NULL` and `IS NOT NULL` test for it ([IS NULL](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_cond_expr_null_v2.htm)).
 
-Decide for each element that can become null whether the consumer should see null or a replacement. Replace it with `COALESCE` where null has no meaning. Note that ABAP SQL places the initial value in the target when it reads a null value **[verify]**. This is a team rule.
+Decide for each element that can become null whether the consumer should see null or a replacement. Replace it with `COALESCE` where null has no meaning. Note that ABAP SQL places the initial value in the target when it reads a null value: a test with the CDS test environment read a null date as initial in Standard ABAP and in ABAP for Cloud Development ([11-Testing/CDS-Test-Double.md](../11-Testing/CDS-Test-Double.md)). This is a team rule.
 
 ### 5.5 Choose the error behaviour of date functions deliberately
 
@@ -651,7 +651,7 @@ According to the ABAP Keyword Documentation:
 
 - `SELECT DISTINCT` removes duplicate rows, and all columns count, not just the key fields ([SELECT](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_select_statement_v2.htm)).
 - `INTERSECT` returns the distinct rows that are in every result set. `INTERSECT` and `EXCEPT` have no `ALL` variant ([INTERSECT](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_intersect_v2.htm), [EXCEPT](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_except_v2.htm)).
-- `EXCEPT` returns the rows of the first result set that are not in the others. The [set operators](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_set_operators.htm) page says *distinct* rows. The definition on the `EXCEPT` page says *all* rows, while its example says that only unique rows are returned **[verify]**.
+- `EXCEPT` returns the rows of the first result set that are not in the others. The [set operators](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_set_operators.htm) page says *distinct* rows. The definition on the `EXCEPT` page says *all* rows, while its example says that only unique rows are returned. A test with the CDS test environment returned each row once, although the first branch held it twice, in Standard ABAP and in ABAP for Cloud Development ([11-Testing/CDS-Test-Double.md](../11-Testing/CDS-Test-Double.md)).
 - Both need `@Metadata.ignorePropagatedAnnotations: true` and follow the branch rules of `UNION` (4.7). `INTERSECT` loses the reference annotations; the first branch must state them again, and they are mandatory for `CURR` and `QUAN`.
 - The maximum number of branches depends on the database. Exceeding it prevents activation.
 
