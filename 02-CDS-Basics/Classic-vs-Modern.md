@@ -48,7 +48,7 @@ Defining characteristics:
 | Extension model | `extend view`, as far as `@AbapCatalog.viewEnhancementCategory` of the view allows ([view annotations](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_view_anno_v1.htm)). `@Metadata.allowExtensions` governs metadata extensions, not view extensions |
 | Buffering | Classic table buffering on the generated view, via `@AbapCatalog.buffering` |
 
-**Where it still matters.** Enormous amounts of productive custom and SAP-standard code are built on DDIC-based views. They are not broken, and there is no general obligation to rewrite them. Chapters [03-Data-Modeling](../03-Data-Modeling/Association.md), [05-Filtering-and-Parameters](../05-Filtering-and-Parameters/Parameters.md) and [07-Query-and-Reporting](../07-Query-and-Reporting/Query.md) mostly use this syntax for exactly that reason.
+**Where it still matters.** Enormous amounts of productive custom and SAP-standard code are built on DDIC-based views. They are not broken, and there is no general obligation to rewrite them. Chapters [03-Data-Modeling](../03-Data-Modeling/Association.md) and [07-Query-and-Reporting](../07-Query-and-Reporting/Query.md) mostly use this syntax for exactly that reason. [05-Filtering-and-Parameters](../05-Filtering-and-Parameters/Parameters.md) keeps one DDIC-based original example each in Parameters.md and Session.md and shows everything else as view entities.
 
 **One thing to get right.** The generated database view is an implementation artifact, not a second way to read the data. Reading it instead of the CDS entity skips the entity's semantics *and* its access control. See [Program.md](Program.md).
 
