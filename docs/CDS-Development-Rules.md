@@ -269,6 +269,10 @@ The CDS syntax check does not evaluate what a framework-specific annotation mean
 
 Annotations such as `@ObjectModel.transactionalProcessingEnabled` and `@ObjectModel.writeActivePersistence` belong to the transactional model that came before RAP **[verify]**. New transactional applications describe behaviour in RAP, which is outside the scope of CDSGuide. Keep these annotations in existing views only. This is a team rule.
 
+### 3.9 Classify every view with `@VDM.viewType`
+
+Give every view entity a view type: `#BASIC` or `#COMPOSITE` for a `ZSM_I_` view, `#CONSUMPTION` for a `ZSM_C_` consumption view, and `@VDM.private: true` for a `ZSM_P_` helper view. The annotation has no influence on runtime ([framework-specific annotations](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_annotations_frmwrk_tables.htm); annotation documentation `VDM` in ADT). It tells readers and VDM-based tools which layer a view belongs to, and the syntax check accepts only the values of the annotation definition. A view reads only views of a lower layer. These are team rules. [02-CDS-Basics/VDM.md](../02-CDS-Basics/VDM.md) describes the layers.
+
 ---
 
 ## 4 Data Modelling: Associations, Joins and Path Expressions
