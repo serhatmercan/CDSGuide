@@ -1,6 +1,6 @@
 # CDS Development Rules
 
-> 📝 **Status:** all sections adopted; 10 statements still to be verified, marked **[verify]**.
+> 📝 **Status:** all sections adopted; 9 statements still to be verified, marked **[verify]**.
 
 ## 0 Purpose and Status
 
@@ -237,7 +237,13 @@ net_amount as NetAmount,
 currency   as Currency
 ```
 
-Whether a `CURR` or `QUAN` element without the annotation is a syntax error in a view entity is not stated on the pages checked **[verify]**.
+The documentation calls the annotation mandatory for `abap.curr` and `abap.quan` elements of a view entity ([element annotations](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_f1_element_annotation.htm)). Activation tests in Standard ABAP and ABAP for Cloud Development showed what the syntax check enforces for an amount; quantities were not tested:
+
+- A table field whose DDIC definition already names its currency field activated without the annotation, as long as the view also selected that currency field.
+- The same view without the currency field was rejected: `Reference field CURRENCY does not exist locally`.
+- A calculated `abap.curr` element without the annotation was rejected: `Element NETAMOUNT: missing CUKY-reference annotation Semantics.amount.currencyCode`.
+
+Write the annotation on every amount and quantity anyway, so that the reference is visible in the view and survives a later change of the expression.
 
 ### 3.6 Put presentation annotations into metadata extensions
 
