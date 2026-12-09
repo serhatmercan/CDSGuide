@@ -101,7 +101,7 @@ define view ZSM_I_DemoSalesOrder
 
 `_Item` (sales order items) is `[1..*]` — a sales order always has at least one item and can have many. `_Buyer` (business partner) is `[1..1]` — exactly one related row is expected.
 
-> ⚠️ **Two corrections from the original note.** (1) The comma after `_SOI.tax_amount` was missing — in real DDL source that is a syntax error, since every element except the last must be comma-separated. (2) The `_BPA` association joined the business-partner key to the *sales order* key (`_BPA.node_key = $projection.SalesOrder`), which is not a meaningful relationship; it now joins on the order's buyer reference instead.
+> ⚠️ **Corrected from the original note.** Two corrections: (1) the comma after `_SOI.tax_amount` was missing — in real DDL source that is a syntax error, since every element except the last must be comma-separated. (2) The `_BPA` association joined the business-partner key to the *sales order* key (`_BPA.node_key = $projection.SalesOrder`), which is not a meaningful relationship; it now joins on the order's buyer reference instead.
 
 > 📝 **A `[1..*]` path in the element list is allowed** — but be deliberate about it. Exposing `_Item.tax_amount` from a to-many association can **multiply the result rows** (one row per matching item), which changes the granularity of the view. That is sometimes exactly what you want; when it is not, filter the path down to a single row (see *Filter Cardinality*, below) or model the relationship as a separate item view (CDS Rule 4.5).
 
