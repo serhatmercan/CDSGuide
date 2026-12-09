@@ -186,4 +186,5 @@ The `1:` prefix inside the filter declares the target cardinality of this path s
 
 - [Parameters.md](Parameters.md) — the explicit, caller-supplied alternative to `$session`
 - [03-Data-Modeling/Association.md](../03-Data-Modeling/Association.md) — associations and path expressions used alongside `$session`
+- [03-Data-Modeling/Path-Expression.md](../03-Data-Modeling/Path-Expression.md) — path filters, cardinality and join types in detail
 - [06-Built-In-Functions/Date.md](../06-Built-In-Functions/Date.md) — date arithmetic often combined with `$session.system_date`
