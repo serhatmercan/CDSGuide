@@ -95,6 +95,8 @@ Table functions are also available in ABAP for Cloud Development, with different
 
 The [annotation definitions](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_annotations_abap_ddla.htm) list `@ClientHandling.algorithm` with the values `#NONE`, `#AUTOMATED` and `#SESSION_VARIABLE`, without explaining them. The [client handling](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_func_client_handling.htm) page reads `session_context('CDS_CLIENT')` in its AMDP example. The first two requirements are the syntax check messages of an activation test in ABAP for Cloud Development; a table function written this way activated there.
 
+Standard ABAP requires the opposite. In an activation test there, a client-dependent table function with `@ClientHandling.algorithm: #SESSION_VARIABLE` and no CLNT parameter failed with `No annotation "@Environment.systemField: #CLIENT" for client parameter`. With an input parameter of type CLNT annotated `@Environment.systemField: #CLIENT` it activated, and its AMDP method read the client from that parameter. A consumer view passes the client explicitly, because the annotation is ignored between CDS entities (6.3).
+
 > ⚠️ **VERSION-DEPENDENT: client handling of table functions.** The requirements differ between Standard ABAP and ABAP for Cloud Development. Check the ABAP Keyword Documentation of your release.
 
 The AMDP class follows the ABAPGuide rules (0.2) and the class row of ABAPGuide Rule 2.6. The "only when" is a team rule.
@@ -350,6 +352,8 @@ The documentation sets these rules for a union in a view entity:
 
 Inner and outer joins need an ON condition, and a cross join must not have one ([joins](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_joined_data_source_v2.htm)). Path expressions and other CDS DDL expressions are not allowed in a join's ON condition. On the right-hand side, compare with a field of one of the two data sources, a literal, a parameter, a session variable, a built-in function or a CDS scalar function.
 
+Write a built-in function on the right-hand side only. In activation tests in Standard ABAP and ABAP for Cloud Development, `on Demo.category = left( Code.commodity_code, 4 )` activated, while `on left( Code.commodity_code, 4 ) = Demo.category` failed with `Expression type FUNCTION not allowed in expression context COMPARISON, clause type COMP_LEFT`.
+
 A cross join combines every row with every row. Use it only when that combination is the point, for example with a one-row settings table, and say so in a comment. This is a team rule.
 
 ### 4.9 Read texts through an association, filtered on the language
@@ -398,6 +402,8 @@ cast( quantity as abap.dec( 13, 3 ) ) as QuantityDecimal
 ### 5.2 Write typed literals
 
 The ABAP Keyword Documentation says that typed literals (`abap.char'A'`, `abap.int4'10'`) should be used instead of untyped ones in view entities. The type is then visible and checked ([typed literals](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_typed_literal_v2.htm)). They are allowed wherever untyped literals are, except in the ON condition of an association.
+
+This includes function arguments that must be literals. In activation tests in Standard ABAP and ABAP for Cloud Development, `instr`, `lpad`, `rpad`, `ltrim` and `rtrim` accepted typed character literals such as `abap.char'0'` in their literal-only arguments.
 
 ```abap
 // ✅ the literal's type is explicit
