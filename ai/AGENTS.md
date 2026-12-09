@@ -33,6 +33,7 @@ Names (`zsm` stands for your namespace; full table: ABAPGuide Rule 2.6, https://
 - 3.6 Put presentation annotations into metadata extensions
 - 3.7 Use only annotations that SAP defines
 - 3.8 Leave the pre-RAP transactional `@ObjectModel` annotations out of new views (verify)
+- 3.9 Classify every view with `@VDM.viewType`
 
 ## 4 Data Modelling: Associations, Joins and Path Expressions
 - 4.1 Model relationships as associations; join only what every row needs
