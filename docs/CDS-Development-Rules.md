@@ -169,6 +169,8 @@ The ABAP Keyword Documentation sets no naming rule for parameters ([parameter li
 
 `@AbapCatalog.sqlViewName` takes at most 16 characters: letters, digits and underscores, starting with a namespace prefix ([view annotations](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_view_anno_v1.htm)). With the `ZSM_SQ_` prefix of ABAPGuide Rule 2.6, nine characters remain. View entities have no SQL view name (1.1).
 
+The same applies to `@AbapCatalog.sqlViewAppendName`, the name of the DDIC append view that an `EXTEND VIEW` generates: at most 16 characters with the same character rules, and it is mandatory in every such extension ([extension annotations](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_f1_extend_view_annotations.htm)). Give it the `ZSM_SQ_` prefix as well, for example `ZSM_SQ_ITEMEXT` for the extension `ZSM_XV_ItemExt` (9.2). A view entity extension generates no append view and has no such name.
+
 ---
 
 ## 3 Annotations
