@@ -261,6 +261,7 @@ define view entity ZSM_I_AmountConversion
       cast( measure as abap.dec( 10, 2 ) )                 as MeasureTwoDecimals,
       fltp_to_dec( temperature as abap.dec( 13, 3 ) )      as Temperature,
 
+      // a missing exchange rate shows as no amount instead of failing the read
       @Semantics.amount.currencyCode: 'TargetCurrency'
       currency_conversion( amount             => amount,
                            source_currency    => currency,
@@ -270,6 +271,7 @@ define view entity ZSM_I_AmountConversion
                            error_handling     => 'SET_TO_NULL' ) as ConvertedAmount,
       abap.cuky'USD'                                        as TargetCurrency,
 
+      // every unit here must convert to KG; an error means broken unit data
       @Semantics.quantity.unitOfMeasure: 'TargetUnit'
       unit_conversion( quantity       => quantity,
                        source_unit    => unit,
@@ -279,18 +281,22 @@ define view entity ZSM_I_AmountConversion
 
       dats_tims_to_tstmp( ref_date,
                           doc_time,
+                          // no system time zone: null, which makes the timestamp null too
                           abap_system_timezone( $session.client, 'NULL' ),
                           $session.client,
+                          // an invalid date or time gives no timestamp; the consumer shows it empty
                           'NULL' )                          as DocumentTimestamp,
 
       tstmp_to_dats( created_at,
+                     // no system time zone: null, which makes the date null too
                      abap_system_timezone( $session.client, 'NULL' ),
                      $session.client,
+                     // an invalid timestamp gives no date; the consumer shows it empty
                      'NULL' )                               as CreatedOn
 }
 ```
 
-`error_handling` differs on purpose: a missing exchange rate gives a null amount, while a unit that cannot be converted to kilograms stops the read (CDS Rule 5.6).
+Every `error_handling` and `on_error` value carries a comment that states the decision (CDS Rules 5.5 and 5.6). They differ on purpose: a missing exchange rate gives a null amount, while a unit that cannot be converted to kilograms stops the read.
 
 > 📝 **Activation record.** This view entity was activated in Standard ABAP and in ABAP for Cloud Development, on the test table `zsm_t_funcdemo`. The active source was read back and matched on both systems. The table holds no data, so no conversion was run. In a test on-premise, the original "Decimal - II" form, a DEC divided by `1000` with `/`, also activated; CDS Rule 5.7 still recommends `division` for decimal numbers.
 
