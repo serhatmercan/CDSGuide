@@ -118,7 +118,7 @@ The chapter files for a topic. Paths are relative to the root of CDSGuide. In a 
 
 - What CDS is, prerequisites: 01-Introduction/README.md
 - First CDS view, consuming views from ABAP, classic vs modern: 02-CDS-Basics/Main.md, 02-CDS-Basics/Program.md, 02-CDS-Basics/Classic-vs-Modern.md
-- Associations, joins, unions and set operators, extensions: 03-Data-Modeling/Association.md, 03-Data-Modeling/Join.md, 03-Data-Modeling/Union.md, 03-Data-Modeling/Extend.md
+- Associations, joins, unions and set operators, extensions: 03-Data-Modeling/Association.md, 03-Data-Modeling/Path-Expression.md, 03-Data-Modeling/Join.md, 03-Data-Modeling/Union.md, 03-Data-Modeling/Extend.md
 - Global & element-level annotations, UI/OData metadata: 04-CDS-Annotations/Annotation-Global.md, 04-CDS-Annotations/Annotation-Local.md, 04-CDS-Annotations/Annotation-LocalEx.md
 - Input parameters, conditions, session variables: 05-Filtering-and-Parameters/Parameters.md, 05-Filtering-and-Parameters/Condition.md, 05-Filtering-and-Parameters/Session.md
 - String, math, date, time, conversion, table functions & AMDP: 06-Built-In-Functions/String.md, 06-Built-In-Functions/Math.md, 06-Built-In-Functions/Date.md, 06-Built-In-Functions/Time.md, 06-Built-In-Functions/Conversion.md, 06-Built-In-Functions/Function.md
