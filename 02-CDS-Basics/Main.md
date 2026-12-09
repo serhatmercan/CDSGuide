@@ -1,4 +1,4 @@
-# CDS View Basics — `define view`
+# CDS View Basics — `define view` and `define view entity`
 
 > **CDS generation:** This chapter introduces both generations, the classic DDIC-based `define view` and the modern `define view entity`. See [Classic vs Modern CDS](../02-CDS-Basics/Classic-vs-Modern.md).
 
@@ -47,6 +47,8 @@ define view ZSM_I_MaterialTemplate
   matnr
 }
 ```
+
+> 📝 The original template has no key element. New code marks its keys with `key` (see the Modern Example below).
 
 > 📝 **Activation record.** This view was activated in Standard ABAP. The active source was read back and matched, and the generated DDIC view `ZSM_SQ_MATTMPL` exists. As a DDIC-based view on the SAP table `MARA`, it is verified on-premise only (CDS Rule 14.2).
 
