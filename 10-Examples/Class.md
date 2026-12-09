@@ -181,7 +181,7 @@ CLASS zcl_zsm_total_order IMPLEMENTATION.
 ENDCLASS.
 ```
 
-> ⚠️ **Corrected from the original note.** The class was called `zsm_cl_total_order`. It is now `zcl_zsm_total_order` (ABAPGuide Rule 2.6), the name that [04-CDS-Annotations/Annotation-LocalEx.md](../04-CDS-Annotations/Annotation-LocalEx.md) uses in `virtualElementCalculatedBy`. The data sources `zsd_i_order_detail`, `zsd_i_delivery`, `zsd_i_invoice` and `zsd_i_inv_ord` of one particular system are now the placeholders named above, and the licence types, Customizing values of that system, are the neutral `LIC1`–`LIC4`. The variables lose their `lt_`/`ls_`/`lfs_` prefixes (ABAPGuide Rule 2.1).
+> ⚠️ **Corrected from the original note.** The class was called `zsm_cl_total_order`. It is now `zcl_zsm_total_order` (ABAPGuide Rule 2.6), the name that [04-CDS-Annotations/Annotation-LocalEx.md](../04-CDS-Annotations/Annotation-LocalEx.md) uses in `virtualElementCalculatedBy`. The data sources of one particular system are now the placeholders named above, and the licence types, Customizing values of that system, are the neutral `LIC1`–`LIC4`. The variables lose their `lt_`/`ls_`/`lfs_` prefixes (ABAPGuide Rule 2.1).
 
 > ⚠️ **Corrected from the original note.** `get_calculation_info` was empty, although `calculate` reads the document keys and the licence fields. The framework fills `it_original_data` only for the requested original elements, so with a consumer that asks only for the totals those fields could stay empty. The method now requests them.
 
