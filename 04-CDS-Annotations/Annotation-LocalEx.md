@@ -355,7 +355,7 @@ define view ZSM_I_SalesItemAnnotated
 }
 ```
 
-> ⚠️ **Corrected from the original note.** The names follow the naming rules: the view `ZSM_I_001` is now `ZSM_I_SalesItemAnnotated`, the exit class `ZSM_CL_TOTAL_ORDER` is now `ZCL_ZSM_TOTAL_ORDER` (ABAPGuide Rule 2.6; [10-Examples/Class.md](../10-Examples/Class.md) is renamed in its own chapter pass), and the value help views are `ZSM_I_BatchBy…VH`. The element `QuantityCrytical` is now `QuantityCriticality`. `position` takes a number in the annotation definition, so the quoted positions (`'10'`) are now numbers.
+> ⚠️ **Corrected from the original note.** The names follow the naming rules: the view `ZSM_I_001` is now `ZSM_I_SalesItemAnnotated`, the exit class `ZSM_CL_TOTAL_ORDER` is now `ZCL_ZSM_TOTAL_ORDER` (ABAPGuide Rule 2.6; [10-Examples/Class.md](../10-Examples/Class.md) uses the same name), and the value help views are `ZSM_I_BatchBy…VH`. The element `QuantityCrytical` is now `QuantityCriticality`. `position` takes a number in the annotation definition, so the quoted positions (`'10'`) are now numbers.
 
 > 📝 The catalogue uses `@Semantics.currencyCode: true` and `@Semantics.unitOfMeasure: true`, which only DDIC-based views support. A view entity needs only the reference annotations, as in the activated example ([Annotation-Local.md](Annotation-Local.md)).
 
