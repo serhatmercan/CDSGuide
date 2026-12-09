@@ -1,6 +1,6 @@
 # CDS Development Rules
 
-> 📝 **Status:** all sections adopted; 11 statements still to be verified, marked **[verify]**.
+> 📝 **Status:** all sections adopted; 10 statements still to be verified, marked **[verify]**.
 
 ## 0 Purpose and Status
 
@@ -832,7 +832,7 @@ Write the category in every view. Use `#NONE` unless the view is meant to be ext
 @AbapCatalog.viewEnhancementCategory: [#NONE]
 ```
 
-> ⚠️ `@Metadata.allowExtensions` is the prerequisite for metadata extensions (3.6). The pages checked do not connect it with view extensions, which the enhancement category above governs **[verify]**.
+> ⚠️ `@Metadata.allowExtensions` is the prerequisite for metadata extensions (3.6). The pages checked do not connect it with view extensions, which the enhancement category above governs. A test confirmed this: an `EXTEND VIEW` on a DDIC-based view without `@Metadata.allowExtensions` activated in Standard ABAP.
 
 ### 9.4 Give added elements names that cannot clash
 
