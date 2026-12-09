@@ -112,7 +112,7 @@ define view entity ZSM_I_SalesDocTotals
   as select from zsm_t_salesdoc
 {
   key vbeln                                  as SalesDocument,
-      waers                                  as Currency,
+  key waers                                  as Currency,
 
       @Semantics.amount.currencyCode: 'Currency'
       avg( amount as abap.curr( 15, 2 ) )    as AverageAmount,
@@ -130,7 +130,7 @@ group by vbeln,
 having sum( amount ) > abap.curr'100000.00'
 ```
 
-The currency key `waers` is grouped together with the document, so every total is a sum in one currency (CDS Rule 7.1). `AVG` targets `CURR` with the decimals of `amount`, and every aggregated amount keeps its currency reference (CDS Rule 7.2). The `HAVING` clause, explained [below](#having), compares with a typed `CURR` literal (CDS Rule 5.2).
+The currency key `waers` is grouped together with the document, so every total is a sum in one currency (CDS Rule 7.1). A document with items in two currencies gives two rows, so `Currency` is part of the key. `AVG` targets `CURR` with the decimals of `amount`, and every aggregated amount keeps its currency reference (CDS Rule 7.2). The `HAVING` clause, explained [below](#having), compares with a typed `CURR` literal (CDS Rule 5.2). The literal is compared with the stored amount, so with grouping by currency the threshold means a different amount in each currency.
 
 > 📝 **Activation record.** This view entity was activated in Standard ABAP and in ABAP for Cloud Development, on the test table `zsm_t_salesdoc`. The active source was read back and matched on both systems.
 
