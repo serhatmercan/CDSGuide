@@ -208,7 +208,7 @@ The rules for the branches are the same for all three operators:
 - The first `SELECT` defines the signature of the view. Annotations, element annotations included, are allowed only in its element list.
 - Because the propagated annotations are ignored, the reference annotations of amounts and quantities are lost. State them again in the first branch (CDS Rule 3.5).
 
-> ⚠️ **Duplicates in `EXCEPT`.** The [set operators](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_set_operators.htm) page says that `EXCEPT` returns "all distinct rows" of the first result set. The definition on the `EXCEPT` page says "all rows", while its example says that only unique rows are returned. Treat the result as distinct, and do not rely on duplicates surviving (CDS Rule 7.4). This was not tested with data.
+> ⚠️ **Duplicates in `EXCEPT`.** The [set operators](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_set_operators.htm) page says that `EXCEPT` returns "all distinct rows" of the first result set. The definition on the `EXCEPT` page says "all rows", while its example says that only unique rows are returned. A test with the CDS test environment returned each row once, although the first branch held it twice, on both test systems ([11-Testing/CDS-Test-Double.md](../11-Testing/CDS-Test-Double.md)). Do not rely on duplicates surviving (CDS Rule 7.4).
 
 ### Nesting
 
