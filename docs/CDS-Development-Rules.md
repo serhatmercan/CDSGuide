@@ -651,7 +651,7 @@ According to the ABAP Keyword Documentation:
 
 - `SELECT DISTINCT` removes duplicate rows, and all columns count, not just the key fields ([SELECT](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_select_statement_v2.htm)).
 - `INTERSECT` returns the distinct rows that are in every result set. `INTERSECT` and `EXCEPT` have no `ALL` variant ([INTERSECT](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_intersect_v2.htm), [EXCEPT](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_except_v2.htm)).
-- `EXCEPT` returns the rows of the first result set that are not in the others. The [set operators](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_set_operators.htm) page says *distinct* rows, while the `EXCEPT` page says *all* rows **[verify]**.
+- `EXCEPT` returns the rows of the first result set that are not in the others. The [set operators](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_set_operators.htm) page says *distinct* rows. The definition on the `EXCEPT` page says *all* rows, while its example says that only unique rows are returned **[verify]**.
 - Both need `@Metadata.ignorePropagatedAnnotations: true` and follow the branch rules of `UNION` (4.7). `INTERSECT` loses the reference annotations; the first branch must state them again, and they are mandatory for `CURR` and `QUAN`.
 - The maximum number of branches depends on the database. Exceeding it prevents activation.
 
