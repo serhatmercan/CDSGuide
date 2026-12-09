@@ -96,7 +96,9 @@ According to the ABAP Keyword Documentation ([character functions](https://help.
 define view entity ZSM_I_CommodityChapter
   as select from zsm_t_matcomcode as Code
 
-    left outer join zsm_t_funcdemo as Demo
+    // a prefix match is many-to-many: only both keys together identify a row,
+    // and only an inner join keeps every key element filled
+    inner join zsm_t_funcdemo as Demo
       on Demo.category = left( Code.commodity_code, 4 )
 
 {
@@ -109,6 +111,8 @@ define view entity ZSM_I_CommodityChapter
 ```
 
 Here `left()` truncates a longer commodity code down to its first four characters so it can be compared against a shorter category field — the same pattern as the original note, where code lengths differed between two systems.
+
+The view is an inner join on purpose. One commodity code can match several rows with the same category, and one category several codes, so neither table's key alone identifies a row of the result; only all four key elements together do. With an outer join, `DocumentId` and `ItemNo` would be null for codes without a match, so the key would be incomplete. The original note used a left outer join; where unmatched codes must appear, expose the fields of the joined table as non-key elements and accept that the key no longer identifies one row (see the teaching case in [05-Filtering-and-Parameters/Parameters.md](../05-Filtering-and-Parameters/Parameters.md)).
 
 > ⚠️ In this join condition, the function must stand on the **right** of the comparison. With `left( Code.commodity_code, 4 ) = Demo.category`, activation failed with `Expression type FUNCTION not allowed in expression context COMPARISON, clause type COMP_LEFT`. The original note had the function on the left.
 
