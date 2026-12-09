@@ -1,12 +1,14 @@
 # Virtual Data Model — interface, composite and consumption views
 
+> **CDS generation:** The `@VDM` annotations have entity scope and are written the same way in both generations. The examples are view entities and were activated as such. The annotation documentation (KTD) `VDM` was found only in ABAP for Cloud Development. See [Classic vs Modern CDS](../02-CDS-Basics/Classic-vs-Modern.md).
+
 ## What is it?
 
 The virtual data model (VDM) is SAP's way of arranging CDS views in layers. Each view has a type. Interface views are the reusable base, and consumption views serve one application. The `@VDM` annotations record which layer a view belongs to.
 
 The ABAP Keyword Documentation lists the `@VDM` annotations with their values, but it describes none of them ([framework-specific annotation syntax](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_annotations_frmwrk_tables.htm)). The same page says that the documentation of an annotation can also be found in its knowledge transfer document (KTD) in ADT. This chapter states what the annotation definition `VDM` and its KTD say. It adds nothing that these sources do not support.
 
-> 📝 The SAP Help Portal page that the annotation table links to for the `VDM` annotations could not be read as text. Neither could the glossary entries for the VDM. The KTD `VDM` was found in ABAP for Cloud Development, not in Standard ABAP. Open the annotation in ADT to see what your system offers.
+> 📝 The SAP Help Portal page that the annotation table links to for the `VDM` annotations could not be read as text. Neither could the glossary entries for the VDM. Open the annotation in ADT to see what your system offers.
 
 ## Why is it used?
 
@@ -177,7 +179,7 @@ SAP's interface views are the natural base for your own basic and composite view
 
 ## SAP Best Practices
 
-- Give every view its layer: a `ZSM_I_` view with `#BASIC` or `#COMPOSITE`, a `ZSM_C_` consumption view with `#CONSUMPTION`, a helper view with `@VDM.private: true` (CDS Rule 2.1).
+- Give every view its layer: a `ZSM_I_` view with `#BASIC` or `#COMPOSITE`, a `ZSM_C_` consumption view with `#CONSUMPTION`, a helper view with `@VDM.private: true` (CDS Rules 2.1 and 3.9).
 - Build basic views on your tables or on released SAP views (CDS Rule 1.7), composite views on basic views, and consumption views on the interface layer.
 - Keep application-specific filters, texts and UI annotations in the consumption view or its metadata extension (CDS Rule 3.6), so the interface views stay reusable.
 - Leave `@VDM.lifecycle` and `@VDM.usage` to the frameworks that need them; their values describe API contracts and usage scenarios.
