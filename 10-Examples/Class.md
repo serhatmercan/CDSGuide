@@ -15,7 +15,7 @@ Use a virtual element exit class only when the calculation truly cannot reasonab
 ## Full Example (original note)
 
 ```abap
-CLASS zsm_cl_total_order DEFINITION
+CLASS zcl_zsm_total_order DEFINITION
   PUBLIC FINAL
   CREATE PUBLIC.
 
@@ -24,7 +24,7 @@ CLASS zsm_cl_total_order DEFINITION
 ENDCLASS.
 
 
-CLASS zsm_cl_total_order IMPLEMENTATION.
+CLASS zcl_zsm_total_order IMPLEMENTATION.
   METHOD if_sadl_exit_calc_element_read~calculate.
     DATA lt_data TYPE TABLE OF zsd_i_order_detail.
 
@@ -154,6 +154,8 @@ CLASS zsm_cl_total_order IMPLEMENTATION.
   ENDMETHOD.
 ENDCLASS.
 ```
+
+> ⚠️ **Corrected from the original note.** The class was called `zsm_cl_total_order`. It is now `zcl_zsm_total_order` (ABAPGuide Rule 2.6), the name that [04-CDS-Annotations/Annotation-LocalEx.md](../04-CDS-Annotations/Annotation-LocalEx.md) uses in `virtualElementCalculatedBy`. The other names in this example are migrated in the chapter pass for 10-Examples.
 
 ## Step-by-Step Explanation
 
