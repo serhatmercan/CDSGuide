@@ -3,8 +3,8 @@
 **At a glance**
 
 - **80 numbered rules** in [docs/CDS-Development-Rules.md](docs/CDS-Development-Rules.md). The 76 rules of sections 1–14 stand one line each in [ai/AGENTS.md](ai/AGENTS.md) (8.7 KB) for AI assistants; `python tools/build_compact_rules.py --check` keeps the file current ([For AI Assistants](#for-ai-assistants)).
-- **Chapters 01–10 and an Appendix**, covering both CDS generations, with view entities as the default for new work.
-- **Checked and activated:** chapters 02–10 are checked against the ABAP Keyword Documentation 7.58. Their examples are activated in Standard ABAP and, where the content allows, in ABAP for Cloud Development ([Compatibility & Version Notes](#compatibility--version-notes)).
+- **Chapters 01–11 and an Appendix**, covering both CDS generations, with view entities as the default for new work.
+- **Checked and activated:** chapters 02–11 are checked against the ABAP Keyword Documentation 7.58. Their examples are activated in Standard ABAP and, where the content allows, in ABAP for Cloud Development ([Compatibility & Version Notes](#compatibility--version-notes)).
 - **Context7:** indexed as `/serhatmercan/cdsguide`, benchmark score 95.1 (as of 2026-12-09).
 - **Latest release:** [v2026.12.09](https://github.com/serhatmercan/CDSGuide/releases/tag/v2026.12.09).
 
@@ -16,7 +16,7 @@ A structured, example-driven engineering reference for **SAP ABAP Core Data Serv
 
 ## Highlights
 
-- **11 structured chapters** — fundamentals through service exposure, each following the same *what / why / when → syntax → examples → common mistakes → performance → best practices* shape.
+- **12 structured chapters** — fundamentals through service exposure, each following the same *what / why / when → syntax → examples → common mistakes → performance → best practices* shape.
 - **Both CDS generations, clearly separated** — classic DDIC-based `define view` and modern `define view entity`, with an explicit chapter on where the boundary runs.
 - **Data modeling in depth** — associations and cardinality, path expressions, joins, unions, extensions, input parameters and `$session`.
 - **Annotation coverage** — global and element-level, including UI, ObjectModel, Consumption, Analytics and Semantics, with notes on which annotations are generation-specific.
@@ -50,6 +50,7 @@ Classic CDS here is **reference knowledge**; view entities and the service model
 | [08-OData-and-Consumption](08-OData-and-Consumption/) | Classic auto-exposure, service definition & binding | `OData.md` | Both |
 | [09-Security](09-Security/) | Access control (DCL), authorization checks | `AccessControl.md` | Both |
 | [10-Examples](10-Examples/) | Worked ABAP example — virtual element exit class | `Class.md` | Both |
+| [11-Testing](11-Testing/) | ABAP Unit tests of CDS views with test doubles, role tests | `CDS-Test-Double.md` | View entities tested |
 | [Appendix](Appendix/) | ADT tips, comment syntax, transaction codes | `Tips-and-Tcodes.md` | — |
 
 ---
@@ -97,9 +98,9 @@ Other capabilities referenced in this guide (RAP scope, service binding protocol
 
 ## Status
 
-- **Chapters 02–10 have been checked** against the ABAP Keyword Documentation and the rules in [docs/CDS-Development-Rules.md](docs/CDS-Development-Rules.md). Errors in the original notes are corrected in place and flagged.
+- **Chapters 02–11 have been checked** against the ABAP Keyword Documentation and the rules in [docs/CDS-Development-Rules.md](docs/CDS-Development-Rules.md). Errors in the original notes are corrected in place and flagged.
 - **Examples are activated.** Every chapter file except the two annotation reference tables in 04 carries an activation record; the activated example in `Annotation-LocalEx.md` covers those. Where the content allows, examples were activated both in Standard ABAP and in ABAP for Cloud Development; ABAP programs and DDIC-based views only in Standard ABAP. The systems are listed in the table above.
-- **Open points are marked.** 9 statements in the rules file are marked **[verify]**, and a few chapter notes say "verify in your system" where the documentation checked does not settle a point.
+- **Open points are marked.** 7 statements in the rules file are marked **[verify]**, and a few chapter notes say "verify in your system" where the documentation checked does not settle a point.
 
 ---
 
