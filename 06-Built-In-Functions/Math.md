@@ -67,7 +67,7 @@ round(Amount, 2) // => 17.86
 > ⚠️ **Corrected from the original note.** Three corrections:
 > 1. `mod(ceil(Amount), 5)` does not fit the documented types: `ceil` returns the type of its argument (here DEC), and the first argument of `mod` must be an integer type. The example now casts to `abap.int4` first.
 > 2. `div(Amount, 5)` was annotated `=> 3`. The documentation says the result of `DIV` is rounded to a whole number, without naming the rounding mode; 3.5712 rounds to 4 under commercial rounding. Verify in your system which value you get.
-> 3. The conditional minimum read `o.Lictp = 'Z001'`, a Customizing value, and had no `ELSE`. It now uses a neutral category, a typed literal (CDS Rule 5.2) and `else null` (CDS Rule 5.3).
+> 3. The conditional minimum compared `o.Lictp` with a Customizing value of one particular system and had no `ELSE`. It now uses a neutral category, a typed literal (CDS Rule 5.2) and `else null` (CDS Rule 5.3).
 >
 > The `Amount` field is now stated as DEC: `ceil`, `floor`, `div` and `division` do not accept CURR or QUAN ([numeric functions](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_sql_functions_numeric_v2.htm)).
 
