@@ -10,7 +10,7 @@ An **association** defines a navigable relationship between a CDS view (or table
 
 - To model relationships (e.g. Material → Material Text) **without** forcing a join for every consumer — the join only happens if the associated field is actually requested (CDS Rule 4.1).
 - To express **cardinality** (how many related rows can exist) so the database/RAP framework can optimize and validate the relationship.
-- To enable **path expressions**, letting consumers "drill" into related entities (`_Association._NestedAssociation.Field`).
+- To enable **path expressions**, letting consumers "drill" into related entities (`_Association._NestedAssociation.Field`). Their attributes, join types and positions are covered in [Path-Expression.md](Path-Expression.md).
 
 ## When should it be used?
 
@@ -241,5 +241,6 @@ Notice the `on` condition references `$projection.MaterialNo` — the **exposed 
 ## Related Chapters
 
 - [Join.md](Join.md) — the alternative when the join must always execute
+- [Path-Expression.md](Path-Expression.md) — path attributes, join types and where a path may stand
 - [Extend.md](Extend.md) — adding fields/associations to an existing view
 - [05-Filtering-and-Parameters/Session.md](../05-Filtering-and-Parameters/Session.md) — `$session` used in association filters
