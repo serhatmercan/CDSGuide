@@ -1,6 +1,6 @@
 # Path Expressions — attributes, filters and join types
 
-> **CDS generation:** The examples are view entities. DDIC-based views know path expressions too, with two differences in the source: a path attribute writes the cardinality only as `1:`, and identical filters share one join only with `@AbapCatalog.compiler.compareFilter: true`. View entities do not allow that annotation, because they always compare filters (CDS Rule 11.2). See [Classic vs Modern CDS](../02-CDS-Basics/Classic-vs-Modern.md).
+> **CDS generation:** The examples are view entities. DDIC-based views know path expressions too, with two differences in the source. A path attribute writes the cardinality only as `1:` or `*:` ([path cardinality in DDIC-based views](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_path_expr_card_v1.htm)); a test with `to one:` failed with `Cardinality specified in DDIC-based views cannot be written out`. Identical filters share one join only with `@AbapCatalog.compiler.compareFilter: true`; view entities do not allow that annotation, because they always compare filters ([view entity annotations](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_view_entity_anno.htm), CDS Rule 11.2). See [Classic vs Modern CDS](../02-CDS-Basics/Classic-vs-Modern.md).
 
 ## What is it?
 
@@ -28,7 +28,7 @@ _Order.OrderDate as OrderDate,
 _Item._Text.material_name as MaterialName,
 
 // attributes on a step: cardinality, then join type, then filter
-_Item[to one: ItemNo = '000010']._Text[1: language = $session.system_language].material_name as FirstItemName
+_Item[to one: ItemNo = abap.numc'000010']._Text[1: language = $session.system_language].material_name as FirstItemName
 ```
 
 Every association after the first must be exposed in the element list of the target of the association before it. A path may also end in an association instead of an element, which exposes the filtered association; it then needs an alias with `AS` ([element list](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_select_list_entry_v2.htm)).
@@ -80,6 +80,7 @@ The examples read three test tables:
 Two base views expose the associations; they point at each other.
 
 ```abap
+@AbapCatalog.viewEnhancementCategory: [#NONE]
 // test data only; no role restricts it
 @AccessControl.authorizationCheck: #NOT_REQUIRED
 @EndUserText.label: 'Path expressions: order'
@@ -98,6 +99,7 @@ define view entity ZSM_I_PathOrder
 ```
 
 ```abap
+@AbapCatalog.viewEnhancementCategory: [#NONE]
 // test data only; no role restricts it
 @AccessControl.authorizationCheck: #NOT_REQUIRED
 @EndUserText.label: 'Path expressions: order item'
@@ -123,6 +125,7 @@ define view entity ZSM_I_PathOrderItem
 ### Left outer and inner paths
 
 ```abap
+@AbapCatalog.viewEnhancementCategory: [#NONE]
 // test data only; no role restricts it
 @AccessControl.authorizationCheck: #NOT_REQUIRED
 @EndUserText.label: 'Path expressions: left outer path'
@@ -140,6 +143,7 @@ define view entity ZSM_I_PathItemOuter
 ```
 
 ```abap
+@AbapCatalog.viewEnhancementCategory: [#NONE]
 // test data only; no role restricts it
 @AccessControl.authorizationCheck: #NOT_REQUIRED
 @EndUserText.label: 'Path expressions: inner path'
@@ -158,6 +162,7 @@ define view entity ZSM_I_PathItemInner
 ### A filtered text path
 
 ```abap
+@AbapCatalog.viewEnhancementCategory: [#NONE]
 // test data only; no role restricts it
 @AccessControl.authorizationCheck: #NOT_REQUIRED
 @EndUserText.label: 'Path expressions: filtered text path'
@@ -178,6 +183,7 @@ The documentation recommends the words form; `_Text[to one: language = $session.
 ### A path in `WHERE`
 
 ```abap
+@AbapCatalog.viewEnhancementCategory: [#NONE]
 // test data only; no role restricts it
 @AccessControl.authorizationCheck: #NOT_REQUIRED
 @EndUserText.label: 'Path expressions: path in WHERE'
@@ -191,7 +197,7 @@ define view entity ZSM_I_PathItemWhere
 }
 // to-one path: allowed in WHERE
 where
-  _Order.Status = 'O'
+  _Order.Status = abap.char'O'
 ```
 
 ## Unique Results and To-Many Paths
@@ -199,6 +205,7 @@ where
 A to-many path in `WHERE` does not activate. `ZSM_I_PathOrder` with `where _Item.Material = 'M-01'` failed on both test systems with the message `"TO MANY" associations (cardinality [n..*]) are not allowed here` (on-premise: `"To many" associations ...`). Narrow the step with a filter and declare it to-one:
 
 ```abap
+@AbapCatalog.viewEnhancementCategory: [#NONE]
 // test data only; no role restricts it
 @AccessControl.authorizationCheck: #NOT_REQUIRED
 @EndUserText.label: 'Negative test: to-many path in WHERE'
@@ -210,7 +217,7 @@ define view entity ZSM_I_PathProbe
   key OrderId
 }
 where
-  _Item[1: ItemNo = '000010'].Material = 'M-01'
+  _Item[1: ItemNo = abap.numc'000010'].Material = abap.char'M-01'
 ```
 
 > ⚠️ `1:` is a promise, not a check. If the filter can match several rows, the syntax check still accepts the path, and the view repeats rows (CDS Rule 4.5).
@@ -218,6 +225,7 @@ where
 In the element list of a view without aggregates, a to-many path is allowed. It becomes a left outer join, so each source row comes back once per target row. This is our reading of the documentation, which does not state it in one sentence (CDS Rule 4.5). Use such a path only where the repetition is intended, or in an aggregating view that folds the rows back:
 
 ```abap
+@AbapCatalog.viewEnhancementCategory: [#NONE]
 // test data only; no role restricts it
 @AccessControl.authorizationCheck: #NOT_REQUIRED
 @EndUserText.label: 'Path expressions: to-many path aggregated'
@@ -237,7 +245,7 @@ An order without items keeps its row in this view, with a null `TotalQuantity`, 
 
 ## Null Values from Left Outer Paths
 
-A left outer path returns null values for the target fields when no target row matches: in `ZSM_I_PathItemOuter`, an item whose order is missing gets a null `OrderDate`. An expression with a null operand is null as well. Decide for each such element whether the consumer should see null or a replacement such as `coalesce( _Order.Status, ' ' )` (CDS Rule 5.4). Use `[inner]` only when rows without a target should disappear from the view; it changes the row count, not only the values.
+A left outer path returns null values for the target fields when no target row matches: in `ZSM_I_PathItemOuter`, an item whose order is missing gets a null `OrderDate`. An expression with a null operand is null as well. Decide for each such element whether the consumer should see null or a replacement such as `coalesce( _Order.Status, abap.char' ' )` (CDS Rule 5.4). Use `[inner]` only when rows without a target should disappear from the view; it changes the row count, not only the values.
 
 ## Shared Joins
 
@@ -245,9 +253,9 @@ The associations of a view are mapped to as few joins as possible. In view entit
 
 The documentation does not say whether the same association used once with `[inner]` and once without shares a join; verify it in your system if it matters.
 
-> 📝 **Activation record.** `ZSM_I_PathOrder`, `ZSM_I_PathOrderItem`, `ZSM_I_PathItemOuter`, `ZSM_I_PathItemInner`, `ZSM_I_PathItemText`, `ZSM_I_PathItemWhere`, `ZSM_I_PathOrderQty` and the fixed `ZSM_I_PathProbe` were activated in Standard ABAP and in ABAP for Cloud Development, on the test tables `zsm_t_order`, `zsm_t_orderitem` and `zsm_t_mattext`, and passed the syntax check without messages. The two base views activated together, although their associations point at each other. The active sources were read back and matched on both systems. No read was run, so the results and the joins actually generated were not observed.
+> 📝 **Activation record.** `ZSM_I_PathOrder`, `ZSM_I_PathOrderItem`, `ZSM_I_PathItemOuter`, `ZSM_I_PathItemInner`, `ZSM_I_PathItemText`, `ZSM_I_PathItemWhere`, `ZSM_I_PathOrderQty` and the fixed `ZSM_I_PathProbe` were activated in Standard ABAP and in ABAP for Cloud Development, with the typed literals shown (CDS Rule 5.2), on the test tables `zsm_t_order`, `zsm_t_orderitem` and `zsm_t_mattext`, and passed the syntax check without messages. The two base views activated together, although their associations point at each other. The active sources were read back and matched on both systems. No read was run, so the results and the joins actually generated were not observed.
 
-> 📝 **Negative tests.** On both systems, the to-many path `_Item.Material` in `WHERE` failed activation with the message quoted above. An exposed association with a join type, `_Item[inner] as _InnerItem`, failed the syntax check with `JOIN type cannot be specified`.
+> 📝 **Negative tests.** On both systems, the to-many path `_Item.Material` in `WHERE` failed activation with the message quoted above. An exposed association with a join type, `_Item[inner] as _InnerItem`, failed the syntax check with `JOIN type cannot be specified`. In Standard ABAP, a DDIC-based view with `_Text[to one: ...]` failed the syntax check with the message quoted in the generation note; the same view with `1:` activated.
 
 ## Common Mistakes
 
@@ -278,8 +286,8 @@ The documentation does not say whether the same association used once with `[inn
 
 - **Q: Which join type does a path expression get?**
   A: An inner join after `FROM`, a left outer join everywhere else, unless the path step states `[inner]` or `[left outer]`.
-- **Q: Why does `where _Item.Material = 'X'` fail when `_Item` is to-many, and how do you fix it?**
-  A: `WHERE` needs a unique path result. Add a filter that selects one target row and declare the step to-one, as in `_Item[1: ItemNo = '000010'].Material`.
+- **Q: Why does `where _Item.Material = abap.char'X'` fail when `_Item` is to-many, and how do you fix it?**
+  A: `WHERE` needs a unique path result. Add a filter that selects one target row and declare the step to-one, as in `_Item[1: ItemNo = abap.numc'000010'].Material`.
 - **Q: What happens to the rows when you put a to-many path into the element list?**
   A: The path becomes a left outer join, so each source row repeats once per target row. Aggregate the view, or filter the path down to one row.
 - **Q: What may a path filter contain?**
