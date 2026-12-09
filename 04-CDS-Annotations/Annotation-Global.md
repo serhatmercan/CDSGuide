@@ -233,7 +233,7 @@ Buffering for view entities is a separate mechanism: a **CDS entity buffer**, de
 ## SAP Best Practices
 
 - Set `@AccessControl.authorizationCheck` explicitly on every entity — `#CHECK` for consumption/root views, with the DCL role, since the annotation on its own enforces nothing. Use `#NOT_REQUIRED` only with a comment that says why no restriction is needed (CDS Rule 3.1).
-- Classify every custom view with `@VDM.viewType` consistently — it documents the view's role in your data model for future maintainers.
+- Classify every view with `@VDM.viewType` (CDS Rule 3.9); [02-CDS-Basics/VDM.md](../02-CDS-Basics/VDM.md) describes the layers.
 - Set `@ObjectModel.usageType` in every view an application reads, with measured values (CDS Rule 11.3).
 - Put `@UI` annotations into a metadata extension, not into the data definition (CDS Rule 3.6); the [activated example](Annotation-LocalEx.md#activated-example) shows both objects.
 
