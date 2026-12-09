@@ -219,7 +219,7 @@ For current RAP and service-oriented development, SAP's service model uses servi
 ## Common Mistakes
 
 - ❌ Expecting a `@OData.publish` service to be immediately callable right after activating the CDS view — it still needs to be added/activated via `/IWFND/MAINT_SERVICE` (or the equivalent automated transport step in a CI/CD pipeline).
-- ❌ Publishing every interface-level view directly — this couples low-level building-block views to external consumers. Prefer exposing a dedicated **consumption view** (`@VDM.viewType: #CONSUMPTION`, see [04-CDS-Annotations/Annotation-Global.md](../04-CDS-Annotations/Annotation-Global.md)) layered on top of interface views. This applies to both mechanisms.
+- ❌ Publishing every interface-level view directly — this couples low-level building-block views to external consumers. Prefer exposing a dedicated **consumption view** (`@VDM.viewType: #CONSUMPTION`, see [02-CDS-Basics/VDM.md](../02-CDS-Basics/VDM.md)) layered on top of interface views. This applies to both mechanisms.
 - ❌ Exposing a view without access control, or with `@AccessControl.authorizationCheck: #CHECK` but no DCL role — see [09-Security/AccessControl.md](../09-Security/AccessControl.md).
 - ❌ Looking for service-binding *syntax* — the binding is an ADT artifact, not CDS source.
 - ❌ Treating a service definition as OData-specific — it is protocol-independent by design.
