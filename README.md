@@ -34,14 +34,14 @@ Classic CDS here is **reference knowledge**; view entities and the service model
 |---|---|---|---|
 | [01-Introduction](01-Introduction/) | What CDS is, prerequisites | `README.md` | — |
 | [02-CDS-Basics](02-CDS-Basics/) | First CDS view, consuming views from ABAP, classic vs modern | `Main.md`, `Program.md`, `Classic-vs-Modern.md` | Both |
-| [03-Data-Modeling](03-Data-Modeling/) | Associations, joins, unions, extensions | `Association.md`, `Join.md`, `Union.md`, `Extend.md` | Mostly classic |
+| [03-Data-Modeling](03-Data-Modeling/) | Associations, joins, unions, extensions | `Association.md`, `Join.md`, `Union.md`, `Extend.md` | Both |
 | [04-CDS-Annotations](04-CDS-Annotations/) | Global & element-level annotations, UI/OData metadata | `Annotation-Global.md`, `Annotation-Local.md`, `Annotation-LocalEx.md` | Both, flagged per annotation |
 | [05-Filtering-and-Parameters](05-Filtering-and-Parameters/) | Input parameters, conditions, session variables | `Parameters.md`, `Condition.md`, `Session.md` | Both |
 | [06-Built-In-Functions](06-Built-In-Functions/) | String, math, date, time, conversion, table functions & AMDP | `String.md`, `Math.md`, `Date.md`, `Time.md`, `Conversion.md`, `Function.md` | Generation-neutral |
 | [07-Query-and-Reporting](07-Query-and-Reporting/) | Aggregation, grouping, filtering, ALV reporting | `Query.md`, `Report.md` | Mostly classic |
 | [08-OData-and-Consumption](08-OData-and-Consumption/) | Classic auto-exposure, service definition & binding | `OData.md` | Both |
 | [09-Security](09-Security/) | Access control (DCL), authorization checks | `AccessControl.md` | Both |
-| [10-Examples](10-Examples/) | Worked ABAP example — virtual element exit class | `Class.md` | Classic |
+| [10-Examples](10-Examples/) | Worked ABAP example — virtual element exit class | `Class.md` | Both |
 | [Appendix](Appendix/) | ADT tips, comment syntax, transaction codes | `Tips-and-Tcodes.md` | — |
 
 ---
@@ -73,6 +73,14 @@ Availability is stated per **Application Server ABAP** release, since that is wh
 > ⚠️ `define view entity` does not exist before AS ABAP 7.55. On older systems only classic `define view` is available — which is one reason the classic examples in this guide are kept rather than rewritten.
 
 Other capabilities referenced in this guide (RAP scope, service binding protocol versions, CDS entity buffering, ABAP Cloud released-API status) are release- and platform-dependent. This guide deliberately does not state release numbers for them; check the ABAP Keyword Documentation for your target system.
+
+---
+
+## Status
+
+- **Chapters 02–10 have been checked** against the ABAP Keyword Documentation and the rules in [docs/CDS-Development-Rules.md](docs/CDS-Development-Rules.md). Errors in the original notes are corrected in place and flagged.
+- **Examples are activated.** Every chapter file except the two annotation reference tables in 04 carries an activation record; the activated example in `Annotation-LocalEx.md` covers those. Where the content allows, examples were activated both in Standard ABAP and in ABAP for Cloud Development; ABAP programs and DDIC-based views only in Standard ABAP. The systems are listed in the table above.
+- **Open points are marked.** 9 statements in the rules file are marked **[verify]**, and a few chapter notes say "verify in your system" where the documentation checked does not settle a point.
 
 ---
 
