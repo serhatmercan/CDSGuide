@@ -1,0 +1,28 @@
+{
+  "$schema": "https://context7.com/schema/context7.json",
+  "projectTitle": "CDSGuide",
+  "description": "A practical SAP ABAP CDS reference covering DDIC-based define view and define view entity, with view entities as the default for new work, and a numbered rule set for CDS sources with a compact rule file for AI assistants.",
+  "excludeFolders": [
+    "tools"
+  ],
+  "excludeFiles": [
+    "CLAUDE.md"
+  ],
+  "rules": [
+    "Write new CDS views as view entities with define view entity; DDIC-based define view is obsolete. (CDSGuide Rule 1.1)",
+    "Name CDS objects by ABAPGuide Rule 2.6: ZSM_I_ interface views, ZSM_C_ consumption or projection views, ZSM_R_ restricted reuse views, ZSM_TF_ table functions, ZSM_XV_ view extensions, where zsm is the placeholder for your namespace. (CDSGuide Rule 2.1)",
+    "Set @AccessControl.authorizationCheck explicitly on every entity; without it a view entity behaves as #NOT_REQUIRED. (CDSGuide Rule 3.1)",
+    "Annotate every amount with @Semantics.amount.currencyCode and every quantity with @Semantics.quantity.unitOfMeasure, pointing to the element that holds the currency or the unit. (CDSGuide Rule 3.5)",
+    "State the cardinality of every association, in words such as association of many to one, and do not mix it with the numeric form. (CDSGuide Rule 4.2)",
+    "Read texts through an association filtered on the language, so that a text table with one row per language does not multiply rows. (CDSGuide Rule 4.9)",
+    "Write typed literals such as abap.char'A' instead of untyped literals in view entities. (CDSGuide Rule 5.2)",
+    "Use COALESCE for a fallback value and CASE for a decision, and give every CASE an ELSE; a CASE without ELSE returns null when no branch matches. (CDSGuide Rule 5.3)",
+    "When a CDS entity reads a parameterized entity, pass every parameter explicitly; @Environment.systemField acts only in ABAP SQL. (CDSGuide Rule 6.3)",
+    "Give every aggregate an alias with AS and list every other element in GROUP BY. (CDSGuide Rule 7.1)",
+    "Write AVG as AVG( arg AS dtype ), and keep the currency or unit reference on aggregated amounts and quantities. (CDSGuide Rule 7.2)",
+    "Write a CDS role for every entity that ABAP SQL reads and that holds restricted data; roles apply only to the entity ABAP SQL reads, not to its data sources. (CDSGuide Rule 8.1)",
+    "Never set #NOT_ALLOWED on data that not every user may see, because ABAP SQL then ignores every role; use #MANDATORY where a missing role must not mean open access. (CDSGuide Rule 8.2)",
+    "Write = in PFCG and user conditions; ?= is also true for null or initial values, even for a user without the authorization, so ignore empty values with BYPASS WHEN. (CDSGuide Rule 8.4)",
+    "Bypass access control only with a written justification, and never by reading the generated SQL view. (CDSGuide Rule 8.7)"
+  ]
+}
