@@ -364,12 +364,14 @@ define view ZSM_I_SalesItemAnnotated
 | Pattern | What it demonstrates |
 |---|---|
 | `@UI.lineItem: [{...}, {dataAction: ..., type: #FOR_ACTION}]` | A field can carry **multiple** `@UI.lineItem` entries — one as a normal column, another declaring a UI **action** button. |
-| `virtualElement` + `virtualElementCalculatedBy` on `TotalQuantity` / `TotalNetAmount` | Two **calculated (virtual) fields**, both computed by the same exit class (`ZCL_ZSM_TOTAL_ORDER`) — see [10-Examples/Class.md](../10-Examples/Class.md) for the implementation. Note the semantics pairing: the quantity field points at a unit-of-measure element, the amount field at a currency-code element. The ABAP Keyword Documentation supports `virtualElementCalculatedBy` in projection views (CDS Rule 11.5). |
+| `virtualElement` + `virtualElementCalculatedBy` on `TotalQuantity` / `TotalNetAmount` | Two **calculated (virtual) fields**, both computed by the same exit class (`ZCL_ZSM_TOTAL_ORDER`) — see [10-Examples/Class.md](../10-Examples/Class.md) for the implementation. Note the semantics pairing: the quantity field points at a unit-of-measure element, the amount field at a currency-code element. This is the older SADL form; see the lifecycle note below the table. |
 | `QuantityDescription` / `QuantityCriticality` pair | The standard SAP pattern for **UI criticality**: one field holds the human-readable text, a second (usually `@UI.hidden`) holds the numeric criticality value (`1`/`2`/`3`) that `@UI.lineItem.criticality` points to. |
 | `@UI.facet` with `#COLLECTION` and `#LINEITEM_REFERENCE` | Defines the object page layout: a header collection facet plus a table facet pointing at an association (`_Material`). |
 | `@UI.dataPoint` + `criticalityCalculation` | Turns a plain number into a KPI/rating/progress visualization with configurable thresholds. |
 
 > 📝 This guide shows how UI annotations are attached to CDS elements. What each `@UI` annotation does in Fiori Elements is covered in [UIGuide](https://github.com/serhatmercan/UIGuide).
+
+> **Lifecycle:** `LEGACY / HISTORICAL REFERENCE`. The virtual fields of the catalogue use the older SADL form: `@ObjectModel.virtualElement: true` and `virtualElementCalculatedBy` on a `cast(0 …)` element of a DDIC-based view. The ABAP Keyword Documentation describes calculated fields only as `VIRTUAL` elements of projection views, with `virtualElementCalculatedBy` ([VIRTUAL](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_proj_view_virtual_element.htm)); it gives `ObjectModel.virtualElement` no meaning of its own. Existing views may still use the older form. For new views, use a projection view, as in the [activated example](../10-Examples/Class.md#activated-example) (CDS Rule 11.5).
 
 ## Common Mistakes
 
@@ -381,7 +383,7 @@ define view ZSM_I_SalesItemAnnotated
 
 ## Performance Considerations
 
-- Every `virtualElement` field triggers ABAP-side computation for the *entire* result set on every read — reserve it for fields that genuinely cannot be computed in SQL (see [10-Examples/Class.md](../10-Examples/Class.md), CDS Rule 11.5).
+- Every `virtualElement` field triggers ABAP-side computation for the rows being read — a single row, a page or the whole result set — reserve it for fields that genuinely cannot be computed in SQL (see [10-Examples/Class.md](../10-Examples/Class.md), CDS Rule 11.5).
 - `@Search.fuzzinessThreshold` sets how close a match must be; a lower threshold accepts looser matches. Its effect on search cost is not documented on the pages checked — verify in your system.
 
 ## SAP Best Practices
