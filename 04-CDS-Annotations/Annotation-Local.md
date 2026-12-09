@@ -1,4 +1,6 @@
-# Local (Element-Level) Annotations — Quick Reference
+# Local (Element-Level) Annotations — quick reference
+
+> **CDS generation:** Most element annotations work the same in both generations. The exceptions matter for currencies and units: in a view entity, `@Semantics.amount.currencyCode` is mandatory for every `abap.curr` element and `@Semantics.quantity.unitOfMeasure` for every `abap.quan` element, while `@Semantics.currencyCode` and `@Semantics.unitOfMeasure` are not supported there ([element annotations](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_f1_element_annotation.htm)). See [Classic vs Modern CDS](../02-CDS-Basics/Classic-vs-Modern.md).
 
 ## What is it?
 
@@ -10,11 +12,13 @@ To attach metadata exactly where it belongs — on the field itself — so that 
 
 ## When should it be used?
 
-Use local annotations whenever metadata is specific to one field: currency/unit assignment, UI positioning, value help binding, hidden fields, text associations, and so on. Use [global annotations](Annotation-Global.md) when the metadata applies to the view as a whole.
+Use local annotations whenever metadata is specific to one field: currency/unit assignment, UI positioning, value help binding, hidden fields, text associations, and so on. Use [global annotations](Annotation-Global.md) when the metadata applies to the view as a whole. UI annotations go into a metadata extension rather than the data definition (CDS Rule 3.6).
 
-## Original Notes (raw)
+## Raw Annotation List (original notes)
 
-> ⚠️ **Preservation note:** the notes below were captured from documentation/IntelliSense tooltips and, in a few places, the annotation value and its descriptive comment got concatenated into a single dotted path (e.g. `@Consumption.": { Hidden.in.OData.&.UI.semanticObject: ... }`). That form does **not** parse as valid CDS syntax — it's a documentation artifact, not something to paste into a real view. The **cleaned-up equivalents** are provided in the reference table further down; keeping the raw notes here preserves the original research trail.
+> ⚠️ **CONCEPTUAL CATALOGUE — raw notes, not a source that activates.** The annotations stand outside any element list, and some lines lack the commas that separate structure components. Every annotation in it exists in the annotation definitions (checked against the definitions of an on-premise system). The [activated example](Annotation-LocalEx.md#activated-example) shows element annotations in a complete view.
+
+> ⚠️ **Preservation note:** the notes were captured from documentation/IntelliSense tooltips. In a few places of the original, the annotation value and its descriptive comment got concatenated into a single dotted path (e.g. `@Consumption.": { Hidden.in.OData.&.UI.semanticObject: ... }`); those lines are not repeated here, because that form does **not** parse as CDS syntax. The **cleaned-up equivalents** are in the reference table further down.
 
 ```abap
 // Local Annotation for CDS Views
@@ -23,7 +27,7 @@ Use local annotations whenever metadata is specific to one field: currency/unit 
 {
   exceptionAggregationSteps: {
     // Exception Aggregation Behavior: AVG || COUNT || COUNT_DISTINCT || FIRST || LAST || MAX || MIN || NHA || STD || SUM
-    exceptionAggregationBehavior    : #IGNORE,
+    exceptionAggregationBehavior    : #AVG,
     // Exception Aggregation Elements: Field Name
     exceptionAggregationElements    :['NetAmount']
   }
@@ -47,6 +51,8 @@ Use local annotations whenever metadata is specific to one field: currency/unit 
 @UI.hidden: true
 ```
 
+> ⚠️ **Corrected from the original note.** `exceptionAggregationBehavior` was `#IGNORE`, which is not a value of the annotation definition; it is now `#AVG`, one of the values listed in its comment.
+
 ## Cleaned-Up Reference Table
 
 | Annotation | Purpose |
@@ -55,22 +61,22 @@ Use local annotations whenever metadata is specific to one field: currency/unit 
 | `@AnalyticsDetails.query.display` | How a coded field is displayed: `#KEY`, `#TEXT`, `#KEY_TEXT`, `#TEXT_KEY`. |
 | `@AnalyticsDetails.query.formula` | A calculated formula field for analytical queries. |
 | `@AnalyticsDetails.exceptionAggregationSteps.exceptionAggregationBehavior` | How to aggregate this measure when grouped by "exception" dimensions (`AVG`, `SUM`, `MAX`, `MIN`, etc.) — used for KPIs like "average delay per route," where a plain sum would be meaningless. |
-| `@Consumption.filter.hidden` / `mandatory` / `multipleSelections` / `selectionType` | Controls how a field behaves as a UI filter/selection field. |
+| `@Consumption.filter.hidden` / `mandatory` / `multipleSelections` / `selectionType` | Controls how a field behaves as a UI filter/selection field. `selectionType` takes `#SINGLE`, `#INTERVAL`, `#RANGE` or `#HIERARCHY_NODE`. |
 | `@Consumption.hidden` | Hides the field entirely from OData/UI consumption. |
 | `@Consumption.valueHelpDefault.binding.usage` | Whether a value help applies to `#FILTER`, `#RESULT`, or `#FILTER_AND_RESULT`. |
 | `@Consumption.valueHelpDefinition` | Points to the CDS entity/element that provides F4 value help for this field. |
-| `@DefaultAggregation` | Default aggregation behavior for a measure field: `#SUM`, `#AVG`, `#MIN`, `#MAX`, `#COUNT`, `#COUNT_DISTINCT`, `#FORMULA`, `#NONE`. |
-| `@EndUserText.label` | Field-level description shown in UI/OData metadata. |
+| `@DefaultAggregation` | Default aggregation behavior for a measure field: `#SUM`, `#AVG`, `#MIN`, `#MAX`, `#COUNT`, `#COUNT_DISTINCT`, `#FORMULA`, `#NONE`. The annotation definitions name `@Aggregation.default` as its successor; `@DefaultAggregation` itself carries no deprecation mark. |
+| `@EndUserText.label` | Field-level description shown in UI/OData metadata, at most 60 characters. |
 | `@ObjectModel.foreignKey.association` | Declares which association represents this field's foreign-key relationship (used by value helps/RAP). |
 | `@ObjectModel.text.association` / `.element` | Declares the text association/field providing a description for a coded value (e.g. material number → material description). |
-| `@ObjectModel.readOnly` | Marks a field as non-editable in RAP-based UIs. |
-| `@ObjectModel.virtualElement` + `virtualElementCalculatedBy` | Declares a **calculated field** whose value is computed at runtime by an ABAP class implementing `IF_SADL_EXIT_CALC_ELEMENT_READ` — see [10-Examples/Class.md](../10-Examples/Class.md). |
+| `@ObjectModel.readOnly` | Marks a field as non-editable in the pre-RAP transactional model. In RAP, the behavior definition declares read-only fields (CDS Rule 3.8). |
+| `@ObjectModel.virtualElement` + `virtualElementCalculatedBy` | Declares a **calculated field** whose value is computed at runtime by an ABAP class — see [10-Examples/Class.md](../10-Examples/Class.md). The ABAP Keyword Documentation supports `virtualElementCalculatedBy` in projection views; the interface the class implements, `IF_SADL_EXIT_CALC_ELEMENT_READ` in the original note, is not named there — verify in your system (CDS Rule 11.5). |
 | `@Search.defaultSearchElement` | Includes this field by default in free-text search. |
-| `@Search.fuzzinessThreshold` / `ranking` | Tunes fuzzy search matching and result ranking. |
-| `@Semantics.amount.currencyCode` | Declares which field holds the currency for this amount field. |
-| `@Semantics.currencyCode` | Marks *this* field as the currency-code field referenced by an amount field. |
-| `@Semantics.quantity.unitOfMeasure` | Declares which field holds the unit of measure for this quantity field. |
-| `@Semantics.unitOfMeasure` | Marks *this* field as the unit-of-measure field. |
+| `@Search.fuzzinessThreshold` / `ranking` | Tunes fuzzy search matching and result ranking (`#HIGH`, `#MEDIUM`, `#LOW`). |
+| `@Semantics.amount.currencyCode` | Declares which field holds the currency for this amount field. Mandatory for `abap.curr` elements in a view entity (CDS Rule 3.5). |
+| `@Semantics.currencyCode` | Marks *this* field as the currency-code field referenced by an amount field. **DDIC-based views only**; not supported in view entities. |
+| `@Semantics.quantity.unitOfMeasure` | Declares which field holds the unit of measure for this quantity field. Mandatory for `abap.quan` elements in a view entity (CDS Rule 3.5). |
+| `@Semantics.unitOfMeasure` | Marks *this* field as the unit-of-measure field. **DDIC-based views only**; not supported in view entities. |
 | `@Semantics.systemDateTime.createdAt` / `lastChangedAt` | Marks system-managed timestamp fields. |
 | `@Semantics.user.createdBy` / `lastChangedBy` | Marks system-managed user fields. |
 | `@UI.identification` | Adds the field to the object page's general information/identification section. |
@@ -82,26 +88,32 @@ Use local annotations whenever metadata is specific to one field: currency/unit 
 | `@UI.hidden` | Hides the field from the UI (while still available via OData, unless combined with `@Consumption.hidden`). |
 | `@UI.textArrangement` | Controls how a key and its text are combined for display: `#TEXT_FIRST`, `#TEXT_LAST`, `#TEXT_ONLY`, `#TEXT_SEPARATE`. |
 
+> 📝 The `@UI` rows name the annotations CDS carries for Fiori Elements; this guide shows only how they are attached. The UI annotation vocabulary itself is covered in [UIGuide](https://github.com/serhatmercan/UIGuide).
+
 ## Common Mistakes
 
 - ❌ Copying documentation/tooltip text directly as annotation syntax (see the preservation note above) — always verify against the ADT annotation assist (`Ctrl+Space`) before activating.
-- ❌ Setting `@Semantics.amount.currencyCode` without the referenced currency field actually being marked with `@Semantics.currencyCode: true`.
+- ❌ Leaving out `@Semantics.amount.currencyCode` on a currency amount or `@Semantics.quantity.unitOfMeasure` on a quantity — in a view entity both are mandatory, and the reference must point to an element of the same view that holds the currency key or the unit (CDS Rule 3.5).
+- ❌ Writing `@Semantics.currencyCode: true` or `@Semantics.unitOfMeasure: true` in a view entity — they are not supported there.
 - ❌ Using `@UI.hidden` when the intent was `@Consumption.hidden` (or vice versa) — the former only affects Fiori Elements rendering, the latter removes the field from the OData payload entirely.
+
+> ⚠️ **Corrected from the original note.** The original list said that `@Semantics.amount.currencyCode` needs the referenced field marked with `@Semantics.currencyCode: true`. That pairing belongs to DDIC-based views; in a view entity `@Semantics.currencyCode` is not supported, and the reference alone is required.
 
 ## Performance Considerations
 
 - Local annotations are pure metadata — they do not affect the SQL generated for the view and carry no runtime cost by themselves.
-- `@ObjectModel.virtualElement` fields, however, **do** have a runtime cost: they trigger an additional ABAP-side calculation (via the exit class) for every row read. See [10-Examples/Class.md](../10-Examples/Class.md) for the performance implications.
+- `@ObjectModel.virtualElement` fields, however, **do** have a runtime cost: they trigger an additional ABAP-side calculation (via the exit class) for every row read. See [10-Examples/Class.md](../10-Examples/Class.md) for the performance implications (CDS Rule 11.5).
 
 ## SAP Best Practices
 
-- Always pair `@Semantics.amount.currencyCode` / `@Semantics.quantity.unitOfMeasure` with the corresponding currency/unit field annotation — Fiori Elements and RAP rely on this pairing to render amounts/quantities correctly.
+- Annotate every amount with `@Semantics.amount.currencyCode` and every quantity with `@Semantics.quantity.unitOfMeasure` — Fiori Elements and RAP rely on the reference to render amounts and quantities correctly (CDS Rule 3.5).
 - Use `@ObjectModel.text` instead of manually concatenating key + description in the SQL — it lets consuming UIs choose the text arrangement themselves.
+- Keep `@UI` annotations in a metadata extension (CDS Rule 3.6).
 
 ## Interview Notes
 
 - **Q: How does a CDS view know which field is the currency for an amount field?**
-  A: Through the pair of annotations `@Semantics.amount.currencyCode: '<Field>'` on the amount field and `@Semantics.currencyCode: true` on the referenced field.
+  A: Through `@Semantics.amount.currencyCode: '<Field>'` on the amount field, pointing to the element that holds the currency key. A DDIC-based view may also mark that element with `@Semantics.currencyCode: true`; a view entity does not support that annotation.
 - **Q: What is `@DefaultAggregation` used for?**
   A: It tells analytical consumers how to aggregate a measure by default when no explicit aggregation is requested (e.g. `#SUM` for an amount, `#MAX` for a "last changed" date).
 
