@@ -57,7 +57,7 @@ define view ZSM_I_MaterialOData
 ### What happens when you activate this
 
 1. Activating the view with `@OData.publish: true` **generates** an OData service based on the view's structure (visible in `/IWFND/MAINT_SERVICE` and `/IWBEP/REG_SERVICE`).
-2. The generated service name follows the pattern `<ViewName>_CDS` (here `ZSM_I_001_CDS`).
+2. The generated service name follows the pattern `<ViewName>_CDS` (here `ZSM_I_MATERIALODATA_CDS`).
 3. The service must still be **activated** in `/IWFND/MAINT_SERVICE` (Add Service) before it is callable — annotation-driven generation does not automatically activate it in the Gateway hub.
 4. Once active, the entity set is reachable at a URI like:
    `/sap/opu/odata/sap/ZSM_I_MATERIALODATA_CDS/ZSM_I_MaterialOData`
