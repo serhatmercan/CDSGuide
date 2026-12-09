@@ -59,6 +59,7 @@ SCOPE_ALIASES = {
     "consumption": "08",
     "security": "09",
     "examples": "10",
+    "testing": "11",
     "appendix": "Appendix",
 }
 
