@@ -1,6 +1,6 @@
 # CDS View Extensions — `extend view`
 
-> **CDS generation:** This chapter documents the **classic** extension model — `extend view`, applied to DDIC-based views. View entities use a different statement, `extend view entity`, with its own rules (CDS Rule 9.2). Do not assume the annotations below transfer unchanged. See [Classic vs Modern CDS](../02-CDS-Basics/Classic-vs-Modern.md).
+> **CDS generation:** The original note documents the **classic** extension model — `extend view`, applied to DDIC-based views. View entities use `extend view entity`, shown in [View Entity Extension](#view-entity-extension) (CDS Rule 9.2). Do not assume the annotations of the classic form transfer unchanged. See [Classic vs Modern CDS](../02-CDS-Basics/Classic-vs-Modern.md).
 
 ## What is it?
 
@@ -69,6 +69,47 @@ extend view ZSM_I_Item with ZSM_XV_ItemExt
 | `{ ... }` | The **additional** elements contributed by this extension — added to the base view's result set. The extension can read all fields of all data sources of the base view and follow its associations. |
 
 After activation, consumers selecting from `ZSM_I_Item` automatically see all four fields: `ItemId`, `Description` (from the base view) plus `ZZItemValue`, `ZZExplanation` (from the extension) — as if they had always been part of the original view.
+
+## View Entity Extension
+
+> **Lifecycle:** `CURRENT / RECOMMENDED`. Extend a view entity with `extend view entity` ([EXTEND VIEW ENTITY](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_extend_view_entity.htm)).
+
+The base view entity allows extensions of its element list:
+
+```abap
+// the element list may be extended
+@AbapCatalog.viewEnhancementCategory: [#PROJECTION_LIST]
+// test data only; no role restricts it
+@AccessControl.authorizationCheck: #NOT_REQUIRED
+@EndUserText.label: 'Sales document items, extensible'
+
+define view entity ZSM_I_SalesDocExtensible
+  as select from zsm_t_salesdoc as Item
+{
+  key Item.vbeln as SalesDocument,
+  key Item.posnr as SalesDocumentItem,
+      Item.auart as SalesDocumentType
+}
+```
+
+The extension `ZSM_XV_SalesDocExt` (ABAPGuide Rule 2.6) adds two fields of the same table:
+
+```abap
+// adds the material and the creation date to the base view
+extend view entity ZSM_I_SalesDocExtensible with
+{
+  Item.matnr as ZZMaterial,
+  Item.ersda as ZZCreatedOn
+}
+```
+
+Compared with the classic form:
+
+- The statement names only the base view. The extension is identified by the name of its data definition, `ZSM_XV_SalesDocExt`; there is no `with <extension-name>` and no `sqlViewAppendName`, because a view entity has no DDIC view.
+- The extension reads the data source through the alias of the base view (`Item`), as the classic form does.
+- Added elements start with `ZZ` (CDS Rule 9.4).
+
+> 📝 **Activation record.** The base view entity and the extension were activated in Standard ABAP and in ABAP for Cloud Development, on the test table `zsm_t_salesdoc`, and passed the syntax check without messages. The active sources were read back and matched on both systems. No read was run.
 
 ## Common Mistakes
 
