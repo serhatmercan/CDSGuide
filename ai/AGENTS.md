@@ -117,7 +117,7 @@ Names (`zsm` stands for your namespace; full table: ABAPGuide Rule 2.6, https://
 The chapter files for a topic. Paths are relative to the root of CDSGuide. In a project that copied this file, read them under `../CDSGuide/` when the guide is cloned next to the project, or under https://github.com/serhatmercan/CDSGuide/blob/master/.
 
 - What CDS is, prerequisites: 01-Introduction/README.md
-- First CDS view, consuming views from ABAP, classic vs modern: 02-CDS-Basics/Main.md, 02-CDS-Basics/Program.md, 02-CDS-Basics/Classic-vs-Modern.md
+- First CDS view, consuming views from ABAP, classic vs modern, VDM layers: 02-CDS-Basics/Main.md, 02-CDS-Basics/Program.md, 02-CDS-Basics/Classic-vs-Modern.md, 02-CDS-Basics/VDM.md
 - Associations, joins, unions and set operators, extensions: 03-Data-Modeling/Association.md, 03-Data-Modeling/Path-Expression.md, 03-Data-Modeling/Join.md, 03-Data-Modeling/Union.md, 03-Data-Modeling/Extend.md
 - Global & element-level annotations, UI/OData metadata: 04-CDS-Annotations/Annotation-Global.md, 04-CDS-Annotations/Annotation-Local.md, 04-CDS-Annotations/Annotation-LocalEx.md
 - Input parameters, conditions, session variables: 05-Filtering-and-Parameters/Parameters.md, 05-Filtering-and-Parameters/Condition.md, 05-Filtering-and-Parameters/Session.md
