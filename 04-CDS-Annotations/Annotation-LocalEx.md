@@ -58,10 +58,10 @@ define view entity ZSM_I_SalesItem
 }
 ```
 
-The metadata extension carries the UI annotations. It has the name of the entity it annotates (ABAPGuide Rule 2.6), and the entity allows it with `@Metadata.allowExtensions: true`.
+The metadata extension carries the UI annotations. It has the name of the entity it annotates (ABAPGuide Rule 2.6), and the entity allows it with `@Metadata.allowExtensions: true`. It uses the layer `#CORE`, because the view is our own; `#CUSTOMER` is for adjusting views we do not own (CDS Rule 9.5).
 
 ```abap
-@Metadata.layer: #CUSTOMER
+@Metadata.layer: #CORE
 
 annotate entity ZSM_I_SalesItem with
 {
@@ -89,6 +89,7 @@ annotate entity ZSM_I_SalesItem with
 | `@ObjectModel.foreignKey.association` | Element, pointing to the association `_Material` | — |
 | `@Semantics.amount.currencyCode` / `quantity.unitOfMeasure` | Amount and quantity elements, pointing to `Currency` and `Unit` | CDS Rule 3.5 |
 | `@UI.lineItem` / `@UI.selectionField` | Metadata extension | CDS Rule 3.6 |
+| `@Metadata.layer: #CORE` | Metadata extension of our own view | CDS Rule 9.5 |
 
 > 📝 **Activation record.** The view entity and its metadata extension were activated in Standard ABAP and in ABAP for Cloud Development, on the test table `zsm_t_salesitem` (fields `sales_order`, `item_no`, `material`, `quantity` with `unit`, `net_amount` with `currency`). The association target is `ZSM_I_Material` from [02-CDS-Basics/Main.md](../02-CDS-Basics/Main.md). The active sources were read back and matched on both systems.
 
