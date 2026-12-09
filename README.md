@@ -38,7 +38,7 @@ Classic CDS here is **reference knowledge**; view entities and the service model
 | [04-CDS-Annotations](04-CDS-Annotations/) | Global & element-level annotations, UI/OData metadata | `Annotation-Global.md`, `Annotation-Local.md`, `Annotation-LocalEx.md` | Both, flagged per annotation |
 | [05-Filtering-and-Parameters](05-Filtering-and-Parameters/) | Input parameters, conditions, session variables | `Parameters.md`, `Condition.md`, `Session.md` | Both |
 | [06-Built-In-Functions](06-Built-In-Functions/) | String, math, date, time, conversion, table functions & AMDP | `String.md`, `Math.md`, `Date.md`, `Time.md`, `Conversion.md`, `Function.md` | Generation-neutral |
-| [07-Query-and-Reporting](07-Query-and-Reporting/) | Aggregation, grouping, filtering, ALV reporting | `Query.md`, `Report.md` | Mostly classic |
+| [07-Query-and-Reporting](07-Query-and-Reporting/) | Aggregation, grouping, filtering, ALV reporting | `Query.md`, `Report.md` | Both |
 | [08-OData-and-Consumption](08-OData-and-Consumption/) | Classic auto-exposure, service definition & binding | `OData.md` | Both |
 | [09-Security](09-Security/) | Access control (DCL), authorization checks | `AccessControl.md` | Both |
 | [10-Examples](10-Examples/) | Worked ABAP example — virtual element exit class | `Class.md` | Both |
