@@ -123,6 +123,8 @@ In Standard ABAP, the same table function without the CLNT parameter failed acti
 
 A running total of pieces per document. View entities have no window function, so this is a case for a table function (CDS Rule 1.4). The example below is the ABAP for Cloud Development form.
 
+> 📝 **Evidence for "no window function".** The element list of a view entity in the 7.58 documentation names no window expression ([element list](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_select_list_entry_v2.htm)); ABAP SQL has one ([window expressions](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abapselect_over.htm)). The same page of the ABAP Cloud documentation could not be read for this guide. In activation tests in Standard ABAP and ABAP for Cloud Development, `sum( pieces ) over( partition by doc_id order by item_no )` in a view entity failed with `Syntax error in "over"; the following element was expected: "','"`. Check again in later releases.
+
 ```abap
 // test data only; no role restricts it
 @AccessControl.authorizationCheck: #NOT_REQUIRED
