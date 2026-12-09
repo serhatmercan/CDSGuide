@@ -1,5 +1,13 @@
 # CDSGuide — A Practical SAP ABAP CDS Reference
 
+**At a glance**
+
+- **80 numbered rules** in [docs/CDS-Development-Rules.md](docs/CDS-Development-Rules.md). The 76 rules of sections 1–14 stand one line each in [ai/AGENTS.md](ai/AGENTS.md) (8.6 KB) for AI assistants; `python tools/build_compact_rules.py --check` keeps the file current ([For AI Assistants](#for-ai-assistants)).
+- **Chapters 01–10 and an Appendix**, covering both CDS generations, with view entities as the default for new work.
+- **Checked and activated:** chapters 02–10 are checked against the ABAP Keyword Documentation 7.58. Their examples are activated in Standard ABAP and, where the content allows, in ABAP for Cloud Development ([Compatibility & Version Notes](#compatibility--version-notes)).
+- **Context7:** indexed as `/serhatmercan/cdsguide`, benchmark score 95.1 (as of 2026-12-09).
+- **Latest release:** [v2026.12.09](https://github.com/serhatmercan/CDSGuide/releases/tag/v2026.12.09).
+
 A structured, example-driven engineering reference for **SAP ABAP Core Data Services** — covering data modeling, annotations, parameters and built-in functions, access control, and service exposure, across both the classic `define view` generation and modern CDS view entities.
 
 > **Scope.** This is a practical engineering reference maintained from accumulated SAP development notes and examples — not official SAP documentation. Examples span different SAP releases and both CDS generations; where that matters, the chapter says so. Code blocks are labelled as complete examples, partial snippets, or conceptual catalogues. For anything release-sensitive, verify against the [ABAP Keyword Documentation](https://help.sap.com/doc/abapdocu_latest_index_htm/latest/en-US/index.htm) for your target system.
