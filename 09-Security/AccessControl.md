@@ -79,7 +79,7 @@ The values come from the ABAP Keyword Documentation, which lists the same five f
 
 > ⚠️ **Corrected from the original note.** The note described three modes. The documentation lists five values in all; `#MANDATORY` is the one that fails closed.
 
-> ⚠️ **`#NOT_ALLOWED` is not a restrictive setting.** Despite the name, it does not block or limit access — it disables the access-control mechanism entirely. It is the *least* protective of the three values, not the most. Never reach for it expecting it to lock a view down.
+> ⚠️ **`#NOT_ALLOWED` is not a restrictive setting.** Despite the name, it does not block or limit access — it disables the access-control mechanism entirely. It is the *least* protective of the five values, not the most; the one that fails closed is `#MANDATORY`. Never reach for it expecting it to lock a view down.
 
 > ⚠️ **`#CHECK` does not fail closed.** Setting `#CHECK` on a view does not, by itself, protect anything. Protection comes from the DCL role; the annotation only determines whether the tooling warns you when the role is missing. A view annotated `#CHECK` with no role behaves exactly like an unprotected view at runtime — treat the syntax check warning as a real security finding, not editor noise.
 
@@ -236,7 +236,7 @@ This is the most common real-world surprise with DCL: layering a `#CHECK`ed inte
 
 - Default new consumption/root views to `@AccessControl.authorizationCheck: #CHECK` **and create the matching DCL role** — the annotation alone protects nothing (CDS Rules 3.1 and 8.1). Use `#MANDATORY` where a missing role must not mean open access (CDS Rule 8.2). Only relax to `#NOT_REQUIRED` for pure interface/building-block views that are never consumed directly.
 - Prefer `aspect pfcg_auth(...)` over hardcoded/static `WHERE` conditions whenever the restriction should genuinely depend on the calling user's authorizations (CDS Rule 8.3).
-- Name each access control after the entity it protects (ABAPGuide Rule 2.6), and document and document, via `@EndUserText.label`, exactly which view and business rule it secures.
+- Name each access control after the entity it protects (ABAPGuide Rule 2.6), and document, via `@EndUserText.label`, exactly which view and business rule it secures.
 - Test authorization behavior with a real, restricted test user — not just as a "power user" who bypasses most checks (`SU53`/`ST01`/authorization trace tools help here).
 
 ## Interview Notes
