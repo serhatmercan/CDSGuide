@@ -118,7 +118,7 @@ define service ZSM_UI_SalesOrder {
 
 ### Activated Example
 
-Two consumption views on the view entities of [07-Query-and-Reporting/Query.md](../07-Query-and-Reporting/Query.md), and a UI service that exposes both under aliases (CDS Rules 10.1 and 10.2):
+Two consumption views on the view entities of [07-Query-and-Reporting/Query.md](../07-Query-and-Reporting/Query.md), and a UI service that exposes both under aliases (CDS Rules 10.1 and 10.2). Rule 10.1 allows consumption views or projection views for the service; this read-only service uses consumption views written `as select from`. `ZSM_C_SalesDocTotals` keeps both key elements of the view below it, document and currency:
 
 ```abap
 @AbapCatalog.viewEnhancementCategory: [#NONE]
@@ -130,7 +130,7 @@ define view entity ZSM_C_SalesDocTotals
   as select from ZSM_I_SalesDocTotals
 {
   key SalesDocument,
-      Currency,
+  key Currency,
       @Semantics.amount.currencyCode: 'Currency'
       TotalAmount,
       ItemCount
