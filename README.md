@@ -42,7 +42,7 @@ Classic CDS here is **reference knowledge**; view entities and the service model
 |---|---|---|---|
 | [01-Introduction](01-Introduction/) | What CDS is, prerequisites | `README.md` | — |
 | [02-CDS-Basics](02-CDS-Basics/) | First CDS view, consuming views from ABAP, classic vs modern | `Main.md`, `Program.md`, `Classic-vs-Modern.md` | Both |
-| [03-Data-Modeling](03-Data-Modeling/) | Associations, joins, unions and set operators, extensions | `Association.md`, `Join.md`, `Union.md`, `Extend.md` | Both |
+| [03-Data-Modeling](03-Data-Modeling/) | Associations, joins, unions and set operators, extensions | `Association.md`, `Path-Expression.md`, `Join.md`, `Union.md`, `Extend.md` | Both |
 | [04-CDS-Annotations](04-CDS-Annotations/) | Global & element-level annotations, UI/OData metadata | `Annotation-Global.md`, `Annotation-Local.md`, `Annotation-LocalEx.md` | Both, flagged per annotation |
 | [05-Filtering-and-Parameters](05-Filtering-and-Parameters/) | Input parameters, conditions, session variables | `Parameters.md`, `Condition.md`, `Session.md` | Both |
 | [06-Built-In-Functions](06-Built-In-Functions/) | String, math, date, time, conversion, table functions & AMDP | `String.md`, `Math.md`, `Date.md`, `Time.md`, `Conversion.md`, `Function.md` | Generation-neutral |
