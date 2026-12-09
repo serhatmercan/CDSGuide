@@ -127,10 +127,10 @@ define view entity ZSM_I_SalesDocTotals
 }
 group by vbeln,
          waers
-having sum( amount ) > 100000
+having sum( amount ) > abap.curr'100000.00'
 ```
 
-The currency key `waers` is grouped together with the document, so every total is a sum in one currency (CDS Rule 7.1). `AVG` targets `CURR` with the decimals of `amount`, and every aggregated amount keeps its currency reference (CDS Rule 7.2). The `HAVING` clause is explained [below](#having).
+The currency key `waers` is grouped together with the document, so every total is a sum in one currency (CDS Rule 7.1). `AVG` targets `CURR` with the decimals of `amount`, and every aggregated amount keeps its currency reference (CDS Rule 7.2). The `HAVING` clause, explained [below](#having), compares with a typed `CURR` literal (CDS Rule 5.2).
 
 > 📝 **Activation record.** This view entity was activated in Standard ABAP and in ABAP for Cloud Development, on the test table `zsm_t_salesdoc`. The active source was read back and matched on both systems.
 
@@ -295,7 +295,7 @@ Both generations want the `LIKE` pattern as a character literal, with `%` for an
 
 ```abap
 // Having Sum
-having sum( amount ) > 100000
+having sum( amount ) > abap.curr'100000.00'
 ```
 
 `HAVING` filters **after** aggregation — use it to filter on aggregate results (like `SUM`, `COUNT`) where a plain `WHERE` (which filters rows *before* grouping) cannot be used. The view entity [`ZSM_I_SalesDocTotals`](#view-entity-form) above uses this clause. In a view entity, `HAVING` supports neither `BETWEEN` nor `IS INITIAL` (CDS Rule 7.3).
