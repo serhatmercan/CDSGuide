@@ -615,6 +615,8 @@ group by customer, currency
 
 Group an amount together with its currency, and a quantity with its unit. Summing across currencies or units gives a number without meaning. This last point is a team rule.
 
+Group only by elements that are in the element list. In an activation test in Standard ABAP and in ABAP for Cloud Development, `group by vbeln, waers, auart` with `auart` not in the element list activated, although the 7.58 documentation above allows only element-list fields. Keep to the documented form as a team rule: a field that is grouped but not shown splits the groups, and the result then has rows that look like duplicates.
+
 ### 7.2 Write `AVG` with `AS`, and keep the reference annotation on aggregated amounts and quantities
 
 According to the ABAP Keyword Documentation ([aggregate expressions](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_aggregate_functions_v2.htm), [AVG AS](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_avg_as_v2.htm)):
