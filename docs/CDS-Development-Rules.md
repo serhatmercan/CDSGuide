@@ -1122,7 +1122,7 @@ Syntax warnings deserve the same attention as errors here. Several rules of this
 
 "Activated" is a claim about one run on one system, as [ABAPGuide Rule 13.5](https://github.com/serhatmercan/ABAPGuide/blob/master/docs/ABAP-Development-Rules.md#135-claim-a-check-in-the-guides-only-after-it-ran-and-record-it) says for checks. For CDSGuide:
 
-- Record the result with the language version and the release, such as "activated in Standard ABAP, release *n*" or "activated in ABAP for Cloud Development". Never record system IDs, clients or users.
+- Record the result with the language version only: "activated in Standard ABAP" or "activated in ABAP for Cloud Development". The releases of the verification systems are stated once, in the root README "Compatibility & Version Notes" table. Never record system IDs, clients or users.
 - Record DDIC-based views as verified on-premise only. They are obsolete (1.1), and this guide does not verify them in ABAP for Cloud Development (1.2).
 - Never claim a snippet as activated. It is not a complete source (0.4).
 - Read back the active source, the generated object or the test result before recording anything. A success message is a claim, not a result ([ABAPGuide Rule 15.7](https://github.com/serhatmercan/ABAPGuide/blob/master/docs/ABAP-Development-Rules.md#157-treat-a-tools-success-message-as-a-claim-read-back-the-result)).
@@ -1144,6 +1144,6 @@ Generated CDS sources look plausible even where they are wrong. Review them for 
 | No invented released views, authorization objects or API methods | 1.7, 8.1, 12.1 |
 | A role for every `#CHECK` entity; no unexplained bypass | 8.1, 8.7 |
 | Release-dependent content labelled `VERSION-DEPENDENT` | CLAUDE.md, Labels |
-| Activation claimed only after it ran and was read back | 14.2 |
+| Activation claimed only after it ran and was read back, recorded with the language version only | 14.2 |
 
 These are team rules, the CDS counterpart of ABAPGuide Rule 15.2.
