@@ -60,7 +60,7 @@ Each chapter ends with **Common Mistakes**, **Performance Considerations**, **SA
 
 ## For AI Assistants
 
-1. **Copy the rules into your project.** Put [ai/AGENTS.md](ai/AGENTS.md), one line per CDS rule, at the root of your ABAP project. Claude Code, GitHub Copilot and Cursor can read a file of that name. For the ABAP code around your views, ABAPGuide has its own compact rule file ([ai/AGENTS.md of ABAPGuide](https://github.com/serhatmercan/ABAPGuide/blob/master/ai/AGENTS.md)).
+1. **Copy the rules into your project.** Put [ai/AGENTS.md](ai/AGENTS.md), one line per CDS rule, at the root of your ABAP project. Claude Code, GitHub Copilot and Cursor can read a file of that name. Claude Code reads AGENTS.md only when the folder and the folders above it have no CLAUDE.md; with a CLAUDE.md, import the file there (`@path/to/AGENTS.md`). A project that uses both guides imports both files from its CLAUDE.md. For the ABAP code around your views, ABAPGuide has its own compact rule file ([ai/AGENTS.md of ABAPGuide](https://github.com/serhatmercan/ABAPGuide/blob/master/ai/AGENTS.md)).
 2. **Point the assistant to a chapter for details.** Clone this repository next to your project and name chapters and rules in your prompts ("follow 09-Security/AccessControl.md and CDS Rules 8.1 and 8.7"). The section "Where to look" at the end of `ai/AGENTS.md` maps topics to chapter files.
 3. **Give it the full rule set** when detail matters more than size: [docs/CDS-Development-Rules.md](docs/CDS-Development-Rules.md).
 
