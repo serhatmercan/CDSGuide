@@ -138,7 +138,7 @@ group by ZSM_I_SalesBonus.bonus_group,
 
 A parameterized view can pass its own parameters straight through to a *nested* parameterized view — this is how parameters propagate down a chain of layered views (interface → composite → consumption). `@Environment.systemField` does not help here: the outer view must pass every parameter explicitly (CDS Rule 6.3).
 
-> 📝 The original note named the views `ZSD_I_0002` and `zsd_i_0001` and typed the parameters `p_datab` and `p_datbi` with `abap.dats`. The names follow ABAPGuide Rule 2.6 and CDS Rule 2.4 now, and the parameters are typed with data elements (CDS Rule 6.1). The original also declared a `root` view entity, which only matters for a composition; `root` has been dropped.
+> 📝 The original note named the views after the views of one particular system and typed the parameters `p_datab` and `p_datbi` with `abap.dats`. The names follow ABAPGuide Rule 2.6 and CDS Rule 2.4 now, and the parameters are typed with data elements (CDS Rule 6.1). The original also declared a `root` view entity, which only matters for a composition; `root` has been dropped.
 
 > ⚠️ **Teaching case — `key` does not guarantee uniqueness.** Look closely at the `GROUP BY`: it groups by `bonus_group` in addition to the three fields declared `key`, but `bonus_group` is **not** in the projection. The grouping is therefore finer than the declared key, so two rows with different bonus groups but the same `SalesOrg`/`Material`/`Period` both reach the result — two rows sharing an identical declared key.
 >
@@ -186,7 +186,7 @@ define view entity ZSM_I_MaterialVolumeUnit
 
 A parameterized view can be the **target of a join**, with its parameter values supplied as literals (or passed-through parameters) directly in the `FROM`/`JOIN` clause, exactly like calling a function.
 
-> ⚠️ **Corrected from the original note.** The original note only fragmented this pattern ("Left Outer Join define root view entity..."). A first reconstruction selected from `zsd_i_0001` without its parameters and joined `zsd_i_0002( p_meins : 'M3' )`, a view whose parameters were `p_datab` and `p_datbi` — neither could activate. The example now joins `ZSM_I_MaterialByUnit` (above) to `ZSM_I_Material` from [02-CDS-Basics/Main.md](../02-CDS-Basics/Main.md), with a literal for its parameter.
+> ⚠️ **Corrected from the original note.** The original note only fragmented this pattern ("Left Outer Join define root view entity..."). A first reconstruction selected from a view of one particular system without its parameters and joined a second such view with `p_meins : 'M3'`, although its parameters were `p_datab` and `p_datbi` — neither could activate. The example now joins `ZSM_I_MaterialByUnit` (above) to `ZSM_I_Material` from [02-CDS-Basics/Main.md](../02-CDS-Basics/Main.md), with a literal for its parameter.
 
 > 📝 **Activation record.** This view entity was activated in Standard ABAP and in ABAP for Cloud Development, on `ZSM_I_Material` and `ZSM_I_MaterialByUnit`. The active source was read back and matched on both systems.
 
