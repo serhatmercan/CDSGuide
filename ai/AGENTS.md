@@ -49,7 +49,7 @@ Names (`zsm` stands for your namespace; full table: ABAPGuide Rule 2.6, https://
 - 5.1 Cast to a data element when the result needs meaning, to a built-in type otherwise
 - 5.2 Write typed literals
 - 5.3 Use `COALESCE` for a fallback value and `CASE` for a decision; give `CASE` an `ELSE`
-- 5.4 Plan for null values (verify)
+- 5.4 Plan for null values
 - 5.5 Choose the error behaviour of date functions deliberately
 - 5.6 Choose the error handling of currency and unit conversion deliberately
 - 5.7 Divide decimal numbers with `DIVISION` and keep zero out of every divisor (verify)
@@ -64,7 +64,7 @@ Names (`zsm` stands for your namespace; full table: ABAPGuide Rule 2.6, https://
 - 7.1 Name every aggregate, and group by every other element
 - 7.2 Write `AVG` with `AS`, and keep the reference annotation on aggregated amounts and quantities
 - 7.3 Filter rows in `WHERE` and groups in `HAVING`
-- 7.4 Remove duplicates only on purpose: `DISTINCT`, `INTERSECT` and `EXCEPT` compare all columns (verify)
+- 7.4 Remove duplicates only on purpose: `DISTINCT`, `INTERSECT` and `EXCEPT` compare all columns
 
 ## 8 Access Control
 - 8.1 Write a role for every entity that ABAP SQL reads and that holds restricted data
@@ -126,4 +126,5 @@ The chapter files for a topic. Paths are relative to the root of CDSGuide. In a 
 - Classic auto-exposure, service definition & binding: 08-OData-and-Consumption/OData.md
 - Access control (DCL), authorization checks: 09-Security/AccessControl.md
 - Worked ABAP example — virtual element exit class: 10-Examples/Class.md
+- ABAP Unit tests of CDS views with test doubles, role tests: 11-Testing/CDS-Test-Double.md
 - ADT tips, comment syntax, transaction codes: Appendix/Tips-and-Tcodes.md
