@@ -135,7 +135,7 @@ define view entity ZSM_I_MaterialWithTexts
 }
 ```
 
-> ⚠️ **Corrected from the original note.** The original drilled three levels deep from the billing view `I_BillingDocumentItem` into the sales organization text, starting from an undefined view `ZSD_I_0003`. The billing views are not available on both test systems, and `ZSD_` is not an allowed prefix. The example now uses test tables and two association levels: `zsm_t_salesitem` → `ZSM_I_MaterialWithTexts` → the text table `zsm_t_mattext` (fields `material`, `language`, `material_name`). Write a language filter you use in several paths the same way each time, so that the paths share one join (CDS Rule 11.2).
+> ⚠️ **Corrected from the original note.** The original drilled three levels deep from the billing view `I_BillingDocumentItem` into the sales organization text, starting from an undefined view of one particular system. The billing views are not available on both test systems, and the view's prefix is not allowed by ABAPGuide Rule 2.6. The example now uses test tables and two association levels: `zsm_t_salesitem` → `ZSM_I_MaterialWithTexts` → the text table `zsm_t_mattext` (fields `material`, `language`, `material_name`). Write a language filter you use in several paths the same way each time, so that the paths share one join (CDS Rule 11.2).
 
 > 📝 **Activation record.** Both view entities were activated in Standard ABAP and in ABAP for Cloud Development, on the test tables `zsm_t_salesitem`, `zsm_t_material` and `zsm_t_mattext`. The active sources were read back and matched on both systems.
 
