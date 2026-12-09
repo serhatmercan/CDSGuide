@@ -67,6 +67,8 @@ Availability is stated per **Application Server ABAP** release, since that is wh
 | Classic CDS views (`define view`) | AS ABAP **7.40** |
 | CDS view entities (`define view entity`) | AS ABAP **7.55** — and recommended over DDIC-based views for new development from that release |
 | Reading a CDS view's generated database view in ABAP SQL | Obsolete; rejected by the syntax check in **strict mode from AS ABAP 7.50**. Use the CDS entity |
+| Activation records "in Standard ABAP" (on-premise test system) | SAP_BASIS 758, SP 0003 (ABAP Platform 2023, SP03) |
+| Activation records "in ABAP for Cloud Development" | SAP BTP ABAP environment (current release at the time of activation) |
 
 > ⚠️ `define view entity` does not exist before AS ABAP 7.55. On older systems only classic `define view` is available — which is one reason the classic examples in this guide are kept rather than rewritten.
 
