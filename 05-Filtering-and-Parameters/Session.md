@@ -161,7 +161,7 @@ The `1:` prefix inside the filter declares the target cardinality of this path s
 - ❌ Forgetting to filter time-dependent associations by `$session.system_date` (or a key-date parameter) and ending up with multiple/ambiguous rows from a `[0..*]` association that was only supposed to yield one "current" record.
 - ❌ Filtering on `$session.client` in a view entity — client handling there is implicit (CDS Rules 3.3 and 6.4). Expose the client as a value only when it is genuinely required.
 
-> ⚠️ **Corrected from the original note.** The last item pointed to `@ClientHandling.algorithm` as the reason why the client is usually handled automatically. That annotation exists only in DDIC-based views; in a view entity, client handling is implicit and the annotation is not allowed.
+> ⚠️ **Corrected from the original note.** The last item pointed to `@ClientHandling.algorithm` as the reason why the client is usually handled automatically. That annotation is not allowed in a view entity, where client handling is implicit; it applies to DDIC-based views and table functions ([04-CDS-Annotations/Annotation-Global.md](../04-CDS-Annotations/Annotation-Global.md)).
 
 ## Performance Considerations
 
