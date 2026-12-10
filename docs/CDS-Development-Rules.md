@@ -127,7 +127,7 @@ Read SAP data in your own views through the released `I_` views where they exist
 
 ### 2.1 Name CDS objects by ABAPGuide Rule 2.6
 
-The object naming table of [ABAPGuide Rule 2.6](https://github.com/serhatmercan/ABAPGuide/blob/master/docs/ABAP-Development-Rules.md#26-name-development-objects-by-the-object-naming-table) covers CDS objects too: view entities by view type (`ZSM_I_`, `ZSM_C_`, `ZSM_R_`, `ZSM_P_`), abstract entities (`ZSM_AE_`), view extensions (`ZSM_XV_`), table functions (`ZSM_TF_`), access controls and metadata extensions, service definitions and bindings. This section adds only what is specific to CDS.
+The object naming table of [ABAPGuide Rule 2.6](https://github.com/serhatmercan/ABAPGuide/blob/master/docs/ABAP-Development-Rules.md#26-name-development-objects-by-the-object-naming-table) covers CDS objects too: view entities by view type (`ZSM_I_`, `ZSM_C_`, `ZSM_R_`, `ZSM_P_`), abstract entities (`ZSM_AE_`), custom entities (`ZSM_CE_`, for example `ZSM_CE_PurchaseOrder`), view extensions (`ZSM_XV_`), table functions (`ZSM_TF_`), access controls and metadata extensions, service definitions and bindings. This section adds only what is specific to CDS.
 
 According to the ABAP Keyword Documentation ([general syntax rules](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_general_syntax_rules.htm), [DEFINE VIEW ENTITY](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_define_view_entity.htm)):
 
