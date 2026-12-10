@@ -69,8 +69,8 @@ HEADER = (
     "Names (`zsm` stands for your namespace; full table: ABAPGuide Rule 2.6, "
     f"{NAMING_RULE}): `ZSM_I_` interface view, `ZSM_C_` consumption or projection view, "
     "`ZSM_R_` restricted reuse view, `ZSM_P_` private view, `ZSM_AE_` abstract entity, "
-    "`ZSM_XV_` view extension, `ZSM_TF_` table function, `ZSM_SQ_` SQL view of an existing "
-    "DDIC-based view, `ZSM_UI_`/`ZSM_API_` service definition, binding = definition + `_O4`/`_O2`; "
+    "`ZSM_CE_` custom entity, `ZSM_XV_` view extension, `ZSM_TF_` table function, "
+    "`ZSM_SQ_` SQL view of an existing DDIC-based view, `ZSM_UI_`/`ZSM_API_` service definition, binding = definition + `_O4`/`_O2`; "
     "access control and metadata extension take the entity's name; tables `zsm_t_`, classes `zcl_zsm_`.\n"
 )
 
