@@ -260,7 +260,7 @@ Once defined, a table function is selected from **exactly like a regular CDS vie
 
 ## SAP Best Practices
 
-- Treat table functions as an **escape hatch** for logic that's genuinely hard to express declaratively (window functions, calendar arithmetic, recursive graphs, complex procedural steps) — not a default modeling style (CDS Rule 1.4).
+- Treat table functions as an **escape hatch** for logic that's genuinely hard to express declaratively (window functions, calendar arithmetic, recursive logic written procedurally (loops; `WITH RECURSIVE` was rejected by the AMDP SQLScript check in Standard ABAP), complex procedural steps) — not a default modeling style (CDS Rule 1.4).
 - Keep the AMDP method's SQLScript logic focused and commented; say in a comment why CDS SQL is not enough.
 - Mark the class `FINAL` and implement only `if_amdp_marker_hdb` plus the specific `FOR TABLE FUNCTION` methods needed — keep AMDP classes narrowly scoped. Name it `zcl_zsm_…` and the table function `ZSM_TF_…` (ABAPGuide Rule 2.6).
 
