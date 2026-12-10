@@ -10,7 +10,7 @@
   ],
   "rules": [
     "Write new CDS views as view entities with define view entity; DDIC-based define view is obsolete. (CDSGuide Rule 1.1)",
-    "Name CDS objects by ABAPGuide Rule 2.6: ZSM_I_ interface views, ZSM_C_ consumption or projection views, ZSM_R_ restricted reuse views, ZSM_TF_ table functions, ZSM_XV_ view extensions, where zsm is the placeholder for your namespace. (CDSGuide Rule 2.1)",
+    "Name CDS objects by ABAPGuide Rule 2.6: ZSM_I_ interface views, ZSM_C_ consumption or projection views, ZSM_R_ restricted reuse views, ZSM_CE_ custom entities, ZSM_TF_ table functions, ZSM_XV_ view extensions, where zsm is the placeholder for your namespace. (CDSGuide Rule 2.1)",
     "Set @AccessControl.authorizationCheck explicitly on every entity; without it a view entity behaves as #NOT_REQUIRED. (CDSGuide Rule 3.1)",
     "Annotate every amount with @Semantics.amount.currencyCode and every quantity with @Semantics.quantity.unitOfMeasure, pointing to the element that holds the currency or the unit. (CDSGuide Rule 3.5)",
     "State the cardinality of every association, in words such as association of many to one, and do not mix it with the numeric form. (CDSGuide Rule 4.2)",
