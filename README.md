@@ -2,10 +2,10 @@
 
 **At a glance**
 
-- **81 numbered rules** in [docs/CDS-Development-Rules.md](docs/CDS-Development-Rules.md). The 77 rules of sections 1–14 stand one line each in [ai/AGENTS.md](ai/AGENTS.md) (8.8 KB) for AI assistants; `python tools/build_compact_rules.py --check` keeps the file current ([For AI Assistants](#for-ai-assistants)).
+- **81 numbered rules** in [docs/CDS-Development-Rules.md](docs/CDS-Development-Rules.md). The 77 rules of sections 1–14 stand one line each in [ai/AGENTS.md](ai/AGENTS.md) (8.9 KB) for AI assistants; `python tools/build_compact_rules.py --check` keeps the file current ([For AI Assistants](#for-ai-assistants)).
 - **Chapters 01–11 and an Appendix**, covering both CDS generations, with view entities as the default for new work.
 - **Checked and activated:** chapters 02–11 are checked against the ABAP Keyword Documentation 7.58. Their examples are activated in Standard ABAP and, where the content allows, in ABAP for Cloud Development ([Compatibility & Version Notes](#compatibility--version-notes)).
-- **Context7:** indexed as `/serhatmercan/cdsguide`, benchmark score 95.1 (as of 2026-12-09).
+- **Context7:** indexed as `/serhatmercan/cdsguide`, benchmark score 95 (as of 2026-12-23).
 - **Latest release:** [v2026.12.09](https://github.com/serhatmercan/CDSGuide/releases/tag/v2026.12.09).
 
 A structured, example-driven engineering reference for **SAP ABAP Core Data Services** — covering data modeling, annotations, parameters and built-in functions, access control, and service exposure, across both the classic `define view` generation and modern CDS view entities.
@@ -69,7 +69,7 @@ Each chapter ends with **Common Mistakes**, **Performance Considerations**, **SA
 
 ## For AI Assistants
 
-1. **Copy the rules into your project.** Put [ai/AGENTS.md](ai/AGENTS.md), one line per CDS rule, at the root of your ABAP project. Claude Code, GitHub Copilot and Cursor can read a file of that name. Claude Code reads AGENTS.md only when the folder and the folders above it have no CLAUDE.md; with a CLAUDE.md, import the file there (`@path/to/AGENTS.md`). A project that uses both guides imports both files from its CLAUDE.md. For the ABAP code around your views, ABAPGuide has its own compact rule file ([ai/AGENTS.md of ABAPGuide](https://github.com/serhatmercan/ABAPGuide/blob/master/ai/AGENTS.md)).
+1. **Copy the rules into your project.** Put [ai/AGENTS.md](ai/AGENTS.md), one line per CDS rule, at the root of your ABAP project. Claude Code, GitHub Copilot and Cursor can read a file of that name. Claude Code reads AGENTS.md only when the folder and the folders above it have no CLAUDE.md; with a CLAUDE.md, import the file there (`@path/to/AGENTS.md`). A project that uses both guides imports both files from its CLAUDE.md. For the ABAP code around your views, ABAPGuide has its own compact rule file ([ai/AGENTS.md of ABAPGuide](https://github.com/serhatmercan/ABAPGuide/blob/master/ai/AGENTS.md)). For recipes to adapt, CDS-Cookbook has an entry file ([ai/AGENTS.md of CDS-Cookbook](https://github.com/serhatmercan/CDS-Cookbook/blob/master/ai/AGENTS.md)); with both repositories cloned next to your project, the import lines are `@../CDSGuide/ai/AGENTS.md` and `@../CDS-Cookbook/ai/AGENTS.md`.
 2. **Point the assistant to a chapter for details.** Clone this repository next to your project and name chapters and rules in your prompts ("follow 09-Security/AccessControl.md and CDS Rules 8.1 and 8.7"). The section "Where to look" at the end of `ai/AGENTS.md` maps topics to chapter files.
 3. **Give it the full rule set** when detail matters more than size: [docs/CDS-Development-Rules.md](docs/CDS-Development-Rules.md).
 4. **With Context7:** the guide is indexed as `/serhatmercan/cdsguide`.
