@@ -143,3 +143,4 @@ Compared with the classic form:
 - [04-CDS-Annotations/Annotation-Global.md](../04-CDS-Annotations/Annotation-Global.md) — `allowExtensions` and `viewEnhancementCategory` details
 - [Association.md](Association.md) — associations referenced from within an extension
 - [Union.md](Union.md) — union views need `#UNION` to be extensible
+- [CDS-Cookbook Extension/](https://github.com/serhatmercan/CDS-Cookbook/tree/master/Extension) — 22 extension recipes on SAP standard views
