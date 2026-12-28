@@ -163,7 +163,7 @@ define view entity ZSM_I_MaterialMovement
 ## Performance Considerations
 
 - `CASE` expressions execute per row on the database — cheap compared to fetching the data first and branching in ABAP, but avoid extremely long `WHEN` chains on very large tables; consider a lookup/mapping table with a join instead if the list grows beyond a handful of values.
-- A `CASE` result in `WHERE` or as a join condition usually stops the database from using an index on the underlying field. Measure before and after (CDS Rule 11.1).
+- A `CASE` result in `WHERE` usually stops the database from using an index on the underlying field. Measure before and after (CDS Rule 11.1). A join's ON condition cannot contain a `CASE` expression at all (CDS Rule 4.8).
 
 ## SAP Best Practices
 
