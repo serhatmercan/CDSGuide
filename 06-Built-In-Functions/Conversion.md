@@ -75,7 +75,7 @@ cast(get_numeric_value(Pricing.ConditionQuantity) as abap.dec(5,0)) as Condition
 cast( nsum.ScheduledQuantity as abap.decfloat34 ) as ScheduledQuantity
 
 // Floating Point Number (FLTP)
-cast( 0 as abap.fltp ) as KDV
+abap.fltp'0' as KDV
 
 // Floating Point Number (FLTP) -> Decimal (DEC)
 // --> 23.456789
@@ -96,14 +96,14 @@ cast(substring(vbep.edatu, 1, 6) as abap.numc(6)) as Endmn
 cast(abap.char'1000000028' as matnr) as MatnrEx
 
 // Quantity (QUAN)
-cast( 0 as abap.quan( 13, 3 )) as Quantity
+abap.quan'0' as Quantity
 ```
 
 > ⚠️ **Corrected from the original note.** Four corrections:
 > 1. The note cast `'1000000017'` to `abap.default`. There is no such type: activation failed with `The data type "default" is unknown or is not supported`. The example was removed.
 > 2. The note said that casting `'1000000028'` to the data element `matnr` pads the value with leading zeros. The documented cast rules pad a character value on the **right** with blanks, and they mention no conversion routine ([cast rules](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_cast_expression_rules_v2.htm)). Leading zeros need `lpad`. Verify the result in your system.
 > 3. `fltp_to_dec` cuts surplus decimal places off; it does not round. 23.456789 becomes 23.456, not 23.457 ([type conversion functions](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_conv_func_types_v2.htm)).
-> 4. Constants are typed literals now instead of casts of untyped literals (CDS Rule 5.2), and the flag alias `Unit` is `IsPieceUnit`.
+> 4. Constants are typed literals now instead of casts of untyped literals (CDS Rule 5.2), and the flag alias `Unit` is `IsPieceUnit`. The typed literals `abap.fltp'0'` and `abap.quan'0'` (with a unit reference) were activated in a test view entity in Standard ABAP and in ABAP for Cloud Development.
 
 ### Explanation
 
