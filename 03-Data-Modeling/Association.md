@@ -136,6 +136,7 @@ The `[language = $session.system_language]` filter is applied **on the associati
 
 ```abap
 @AbapCatalog.viewEnhancementCategory: [#NONE]
+// test data only; no role restricts it
 @AccessControl.authorizationCheck: #NOT_REQUIRED
 @EndUserText.label: 'Order'
 
@@ -145,8 +146,8 @@ define root view entity ZSM_I_Order
   composition of exact one to many ZSM_I_OrderItem as _Item
 
 {
-  key order_id as OrderId,
-      customer as Customer,
+  key order_id    as OrderId,
+      customer_id as CustomerId,
 
       _Item
 }
@@ -154,6 +155,7 @@ define root view entity ZSM_I_Order
 
 ```abap
 @AbapCatalog.viewEnhancementCategory: [#NONE]
+// test data only; no role restricts it
 @AccessControl.authorizationCheck: #NOT_REQUIRED
 @EndUserText.label: 'Order item'
 
@@ -176,7 +178,7 @@ The parent defines the composition to its children, and each child points back w
 
 > ⚠️ **Corrected from the original note.** The original note showed a single view with `association to parent ZSM_I_002 as _T2 on _T2.UUID = $projection.UUID` and described it as the way to model **hierarchical / recursive** relationships, such as an org unit and its parent org unit. That is not what a to-parent association is for. It is the child side of a composition, and its target must define the matching composition. A to-parent association also cannot point to its own entity, so it cannot model a recursive hierarchy ([to-parent associations](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_to_parent_assoc_v2.htm)). The example now shows both sides of the composition, on test tables.
 
-> 📝 **Activation record.** Both view entities were activated in Standard ABAP and in ABAP for Cloud Development, on the test tables `zsm_t_order` (fields `order_id`, `customer`) and `zsm_t_orderitem` (fields `order_id`, `item_no`, `material`). They were activated together, because each refers to the other. The active sources were read back and matched on both systems.
+> 📝 **Activation record.** Both view entities were activated in Standard ABAP and in ABAP for Cloud Development, on the test tables `zsm_t_order` (fields `order_id`, `customer_id`) and `zsm_t_orderitem` (fields `order_id`, `item_no`, `material`). They were activated together, because each refers to the other. The active sources were read back and matched on both systems. The customer field was renamed from `customer` to `customer_id`, the name the other chapters use for this table, and both views were activated again in both systems on recreated test tables.
 
 ### Projection Cardinality
 
