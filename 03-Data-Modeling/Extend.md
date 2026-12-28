@@ -125,13 +125,13 @@ Compared with the classic form:
 
 ## SAP Best Practices
 
-- Use `extend view` (rather than copying/modifying) whenever extending **standard SAP** CDS views, to remain upgrade-safe (CDS Rule 9.1).
+- Use an extension (rather than copying/modifying) whenever extending **standard SAP** CDS views, to remain upgrade-safe (CDS Rule 9.1): `extend view entity` for a view entity, `extend view` for a DDIC-based view (CDS Rule 9.2).
 - Keep custom extensions in a dedicated package/namespace, clearly separated from standard objects.
 - Document, in the extension's `@EndUserText.label` or a comment, *why* the extension exists and what it adds — this context is easy to lose once the extension lives in a separate object from the base view.
 
 ## Interview Notes
 
-- **Q: Why would you use `extend view` instead of directly modifying a CDS view?**
+- **Q: Why would you use an extension (`extend view entity`, or `extend view` for a DDIC-based view) instead of directly modifying a CDS view?**
   A: To add custom fields to a standard SAP view without modifying SAP's original object — keeping the customization upgrade-safe and cleanly separated (also required, since standard objects usually cannot be modified directly).
 - **Q: What must the base view declare for an extension to be possible?**
   A: An `@AbapCatalog.viewEnhancementCategory` that allows it: `#PROJECTION_LIST`, the default, for a plain view, plus `#GROUP_BY` or `#UNION` for views with aggregates or unions. `#NONE` forbids extensions. `@Metadata.allowExtensions` is not needed; it is for metadata extensions.
