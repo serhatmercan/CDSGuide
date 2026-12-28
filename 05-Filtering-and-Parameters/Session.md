@@ -67,6 +67,7 @@ Filters `mara` to only rows created **today**, and additionally exposes the curr
 
 ```abap
 @AbapCatalog.viewEnhancementCategory: [#NONE]
+// test data only; no role restricts it
 @AccessControl.authorizationCheck: #NOT_REQUIRED
 @EndUserText.label: 'Sales item with commodity code'
 
@@ -98,6 +99,7 @@ This is the classic **time-dependent master data** pattern: the association's `O
 
 ```abap
 @AbapCatalog.viewEnhancementCategory: [#NONE]
+// test data only; no role restricts it
 @AccessControl.authorizationCheck: #NOT_REQUIRED
 @EndUserText.label: 'Sales item with material text'
 
@@ -119,6 +121,7 @@ The path `_Material._Text` reaches through two associations, and the last step i
 
 ```abap
 @AbapCatalog.viewEnhancementCategory: [#NONE]
+// test data only; no role restricts it
 @AccessControl.authorizationCheck: #NOT_REQUIRED
 @EndUserText.label: 'Material with texts'
 
