@@ -100,7 +100,7 @@ Selecting only the fields you need (rather than `*`) reduces transferred data an
 ## Interview Notes
 
 - **Q: Can you use a CDS view in an ABAP SQL `SELECT` just like a table?**
-  A: Yes — a CDS entity can be the data source of a `SELECT`, and it can take part in joins like any other data source ([SELECT data source](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abapselect_data_source.htm)). Abstract entities are the exception: ABAP SQL cannot read them.
+  A: Yes — a CDS entity can be the data source of a `SELECT`, and it can take part in joins like any other data source ([SELECT data source](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abapselect_data_source.htm)). Abstract and custom entities are the exceptions: ABAP SQL cannot read either of them ([abstract entities](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_abstract_entities.htm), [custom entities](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_custom_entities.htm)). A custom entity has no SQL object on the database; its data comes from the ABAP class that implements its query.
 - **Q: What is the difference between reading the CDS entity and reading its generated DDIC view?**
   A: The CDS entity is the consumption API — it applies client handling, associations, annotations and CDS access control. The generated DDIC view exposes raw columns (including `MANDT`), evaluates **no** DCL role, is obsolete in ABAP SQL, and is forbidden in the ABAP SQL strict mode. CDS view entities have no generated view at all.
 
