@@ -23,6 +23,7 @@ The original form of an ABAP CDS view, defined with `define view`. The release t
 ```abap
 @AbapCatalog.sqlViewName: 'ZSM_SQ_MATLEGACY'
 @AbapCatalog.viewEnhancementCategory: [#NONE]
+// test data only; no role restricts it
 @AccessControl.authorizationCheck: #NOT_REQUIRED
 @EndUserText.label: 'Material (DDIC-based view)'
 
@@ -64,6 +65,7 @@ Defined with `define view entity`. The release from which it is available is in 
 
 ```abap
 @AbapCatalog.viewEnhancementCategory: [#NONE]
+// test data only; no role restricts it
 @AccessControl.authorizationCheck: #NOT_REQUIRED
 @EndUserText.label: 'Material'
 
