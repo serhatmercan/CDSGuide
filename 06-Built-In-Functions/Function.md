@@ -276,7 +276,7 @@ Once defined, a table function is selected from **exactly like a regular CDS vie
 ## Related Chapters
 
 - [05-Filtering-and-Parameters/Parameters.md](../05-Filtering-and-Parameters/Parameters.md) — parameters, used the same way for table functions
-- [07-Query-and-Reporting/Query.md](../07-Query-and-Reporting/Query.md) — consuming a table function inside a regular CDS view
+- [07-Query-and-Reporting/Query.md](../07-Query-and-Reporting/Query.md) — aggregation and filters, which apply unchanged when the data source is a table function; the consumer example itself is in this file
 - [09-Security/AccessControl.md](../09-Security/AccessControl.md) — roles, and why they do not reach into SQLScript
 - [10-Examples/Class.md](../10-Examples/Class.md) — a different ABAP-side extension mechanism (virtual element exit class) for comparison
 - [CDS-Cookbook AMDP/](https://github.com/serhatmercan/CDS-Cookbook/tree/master/AMDP) — nine table functions and their AMDP class as recipes to adapt
