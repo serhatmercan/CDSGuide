@@ -17,9 +17,10 @@ Reach for a table function only when a view entity cannot express the needed log
 
 ## Syntax and Example (original note)
 
-> 📌 **PARTIAL SNIPPET** — assumes a view `ZSM_I_PriceCondition` with the price fields used below and a data element `zsm_e_factorycalendar`. `WORKDAYS_BETWEEN` is a SAP HANA function whose signature depends on the database release; this example is verified on neither system. The [activated example](#activated-example) below is complete.
+> 📌 **PARTIAL SNIPPET** — assumes a view `ZSM_I_PriceCondition` with the price fields used below and a data element `zsm_e_factorycalendar`. `WORKDAYS_BETWEEN` is a SAP HANA function whose signature depends on the database release. The [activated example](#activated-example) below is complete.
 
 ```abap
+// test data only; no role restricts it
 @AccessControl.authorizationCheck: #NOT_REQUIRED
 
 @ClientHandling.algorithm: #SESSION_VARIABLE
@@ -83,13 +84,16 @@ CLASS zcl_zsm_price_workdays IMPLEMENTATION.
       priceendtime                                                             as PriceEndTime,
       priceenddate                                                             as PriceEndDate,
       workdays_between( :p_factorycalendar, pricebegindate, priceenddate ) + 1 as WorkingDay
-    FROM zsm_i_pricecondition;
+    FROM zsm_i_pricecondition
+    WHERE mandt = :p_client;
   ENDMETHOD.
 
 ENDCLASS.
 ```
 
-> ⚠️ **Corrected from the original note.** The original named the table function `zsm_f_amdp`, the class `ZSM_CL_AMDP` and the source view `zsm_i_amdp`; the names follow ABAPGuide Rule 2.6 now (`ZSM_TF_`, `zcl_zsm_`). It passed the factory calendar as a fixed ID, which is a Customizing value; the calendar is now a parameter. It read the client parameter as `p_client` without the colon that SQLScript needs for a parameter. The `SELECT` reads every client of the source: the implementation must make sure only the needed data comes back ([client handling](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_func_client_handling.htm)), so restrict it to `:p_client` on the source's client column.
+> ⚠️ **Corrected from the original note.** The original named the table function `zsm_f_amdp`, the class `ZSM_CL_AMDP` and the source view `zsm_i_amdp`; the names follow ABAPGuide Rule 2.6 now (`ZSM_TF_`, `zcl_zsm_`). It passed the factory calendar as a fixed ID, which is a Customizing value; the calendar is now a parameter. It read the client parameter as `p_client` without the colon that SQLScript needs for a parameter. The `SELECT` read every client of the source. ABAP SQL keeps only the current client's rows of the result anyway, so the extra rows were computed for nothing; the documentation recommends restricting the result to the required client for performance ([client handling](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_func_client_handling.htm)). The read is now restricted to `:p_client`.
+
+> 📝 **Activation record.** The table function and the class were activated in Standard ABAP, with stand-ins for the assumed objects: a view entity `ZSM_I_PriceCondition` on a test table `zsm_t_pricecond` with the fields used above, and a data element `zsm_e_factorycalendar` on the factory calendar domain. The active sources were read back and matched. The AMDP check accepted `workdays_between` with three arguments, and it found the client column of the view entity under the name `mandt`, although the test table calls its field `client`. With an unknown column instead of `mandt`, activation failed with `invalid column name`. Nothing was read. The example was not activated in ABAP for Cloud Development, which rejects its CLNT parameter.
 
 > 📝 This is the Standard ABAP form: a client-dependent table function with `#SESSION_VARIABLE` and a CLNT parameter annotated with `@Environment.systemField: #CLIENT`. ABAP for Cloud Development rejects the CLNT parameter; see the next section.
 
@@ -247,7 +251,7 @@ Once defined, a table function is selected from **exactly like a regular CDS vie
 - ❌ Forgetting `OPTIONS READ-ONLY` — the AMDP function does not activate without it.
 - ❌ Listing objects in `USING` that the SQLScript does not read, or reading objects that are not listed — the list must match the code.
 - ❌ Copying the client handling from a Standard ABAP example into ABAP for Cloud Development, or the other way round — the CLNT parameter is required in one and forbidden in the other.
-- ❌ Returning rows of every client from the SQLScript — restrict the read to the client the caller works in.
+- ❌ Reading every client in the SQLScript — ABAP SQL drops the other clients' rows afterwards, so the work is wasted; restrict the read to the caller's client. Joins inside the function must also compare the client columns, or rows of different clients are combined.
 - ❌ Assuming a CDS entity's DCL role still applies inside the AMDP method. CDS access control acts only on the entities that ABAP SQL reads directly ([access control](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_access_control.htm)); the SQLScript body is not ABAP SQL, so the roles of its `USING` sources play no part. Only ABAP SQL access *to the table function itself* can be access-controlled. Any row-level restriction the data needs must therefore be enforced by a role on the table function, or coded explicitly in the SQLScript. See [09-Security/AccessControl.md](../09-Security/AccessControl.md).
 
 > 🔐 The activated example has no role and `#NOT_REQUIRED`, because it reads test data. A table function over business data needs its own role (CDS Rule 3.1).
