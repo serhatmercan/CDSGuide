@@ -99,7 +99,7 @@ Other capabilities referenced in this guide (RAP scope, service binding protocol
 ## Status
 
 - **Chapters 02–11 have been checked** against the ABAP Keyword Documentation and the rules in [docs/CDS-Development-Rules.md](docs/CDS-Development-Rules.md). Errors in the original notes are corrected in place and flagged.
-- **Examples are activated.** Every chapter file except the two annotation reference tables in 04 carries an activation record; the activated example in `Annotation-LocalEx.md` covers those. Where the content allows, examples were activated both in Standard ABAP and in ABAP for Cloud Development; ABAP programs and DDIC-based views only in Standard ABAP. The systems are listed in the table above.
+- **Examples are activated.** Every chapter file except `01-Introduction/README.md`, the Appendix and the two annotation reference tables in 04 carries an activation record; the activated example in `Annotation-LocalEx.md` covers those. Where the content allows, examples were activated both in Standard ABAP and in ABAP for Cloud Development; ABAP programs and DDIC-based views only in Standard ABAP. The systems are listed in the table above.
 - **Open points are marked.** 7 statements in the rules file are marked **[verify]**, and a few chapter notes say "verify in your system" where the documentation checked does not settle a point.
 
 ---
