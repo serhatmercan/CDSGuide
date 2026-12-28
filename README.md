@@ -4,7 +4,7 @@
 
 - **81 numbered rules** in [docs/CDS-Development-Rules.md](docs/CDS-Development-Rules.md). The 77 rules of sections 1–14 stand one line each in [ai/AGENTS.md](ai/AGENTS.md) (8.9 KB) for AI assistants; `python tools/build_compact_rules.py --check` keeps the file current ([For AI Assistants](#for-ai-assistants)).
 - **Chapters 01–11 and an Appendix**, covering both CDS generations, with view entities as the default for new work.
-- **Checked and activated:** chapters 02–11 are checked against the ABAP Keyword Documentation 7.58. Their examples are activated in Standard ABAP and, where the content allows, in ABAP for Cloud Development ([Compatibility & Version Notes](#compatibility--version-notes)).
+- **Checked and activated:** chapters 02–11 are checked against the ABAP Keyword Documentation of the release named in the [Compatibility & Version Notes](#compatibility--version-notes) table. Their examples are activated in Standard ABAP and, where the content allows, in ABAP for Cloud Development; the same table names both systems.
 - **Context7:** indexed as `/serhatmercan/cdsguide`, benchmark score 95 (as of 2026-12-23).
 - **Latest release:** [v2026.12.09](https://github.com/serhatmercan/CDSGuide/releases/tag/v2026.12.09).
 
