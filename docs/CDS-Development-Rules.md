@@ -269,9 +269,9 @@ The CDS syntax check does not evaluate what a framework-specific annotation mean
 
 Annotations such as `@ObjectModel.transactionalProcessingEnabled` and `@ObjectModel.writeActivePersistence` belong to the transactional model that came before RAP **[verify]**. New transactional applications describe behaviour in RAP, which is outside the scope of CDSGuide. Keep these annotations in existing views only. This is a team rule.
 
-### 3.9 Classify every view with `@VDM.viewType`
+### 3.9 Classify every view of a layered model with `@VDM.viewType`
 
-Give every view entity a view type: `#BASIC` or `#COMPOSITE` for a `ZSM_I_` view, `#CONSUMPTION` for a `ZSM_C_` consumption view, and `@VDM.private: true` for a `ZSM_P_` helper view. The annotation has no influence on runtime ([framework-specific annotations](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_annotations_frmwrk_tables.htm); annotation documentation `VDM` in ADT). It tells readers and VDM-based tools which layer a view belongs to, and the syntax check accepts only the values of the annotation definition. A view reads only views of a lower layer. These are team rules. [02-CDS-Basics/VDM.md](../02-CDS-Basics/VDM.md) describes the layers.
+Give every view entity that is part of a layered model (interface, consumption and helper views that build on each other) a view type: `#BASIC` or `#COMPOSITE` for a `ZSM_I_` view, `#CONSUMPTION` for a `ZSM_C_` consumption view, and `@VDM.private: true` for a `ZSM_P_` helper view. The annotation has no influence on runtime ([framework-specific annotations](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_annotations_frmwrk_tables.htm); annotation documentation `VDM` in ADT). It tells readers and VDM-based tools which layer a view belongs to, and the syntax check accepts only the values of the annotation definition. A view reads only views of a lower layer. A stand-alone view outside such a model, for example a single example view or a one-off read, needs no view type. These are team rules. [02-CDS-Basics/VDM.md](../02-CDS-Basics/VDM.md) describes the layers.
 
 ---
 
@@ -619,7 +619,7 @@ group by customer, currency
 
 Group an amount together with its currency, and a quantity with its unit. Summing across currencies or units gives a number without meaning. This last point is a team rule.
 
-Group only by elements that are in the element list. In an activation test in Standard ABAP and in ABAP for Cloud Development, `group by vbeln, waers, auart` with `auart` not in the element list activated, although the 7.58 documentation above allows only element-list fields. Keep to the documented form as a team rule: a field that is grouped but not shown splits the groups, and the result then has rows that look like duplicates.
+Group only by elements that are in the element list. In an activation test in Standard ABAP and in ABAP for Cloud Development, `group by vbeln, waers, auart` with `auart` not in the element list activated, although the ABAP Keyword Documentation checked allows only element-list fields. Keep to the documented form as a team rule: a field that is grouped but not shown splits the groups, and the result then has rows that look like duplicates.
 
 ### 7.2 Write `AVG` with `AS`, and keep the reference annotation on aggregated amounts and quantities
 
