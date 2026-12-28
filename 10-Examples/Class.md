@@ -315,6 +315,6 @@ The element names in `it_requested_calc_elements` and `et_requested_orig_element
 ## Related Chapters
 
 - [04-CDS-Annotations/Annotation-Local.md](../04-CDS-Annotations/Annotation-Local.md) — the `virtualElement` / `virtualElementCalculatedBy` annotations that invoke this class
-- [04-CDS-Annotations/Annotation-LocalEx.md](../04-CDS-Annotations/Annotation-LocalEx.md) — the CDS fields (`TotalQuantity`, `TotalNetAmount`) calculated by this exact class
+- [04-CDS-Annotations/Annotation-LocalEx.md](../04-CDS-Annotations/Annotation-LocalEx.md) — the catalogue view that names `zcl_zsm_total_order` in `virtualElementCalculatedBy` for its fields `TotalQuantity` and `TotalNetAmount`; the original class above fills the delivery and invoice fields of its own placeholder view instead, so the two notes do not form one working pair
 - [06-Built-In-Functions/Function.md](../06-Built-In-Functions/Function.md) — AMDP/table functions, a different way to push complex logic closer to the data
 - [docs/CDS-Development-Rules.md](../docs/CDS-Development-Rules.md#115-keep-virtual-elements-few-and-never-rely-on-them-in-abap-sql) — when a virtual element is the right tool
