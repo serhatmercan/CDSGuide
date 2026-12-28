@@ -43,7 +43,7 @@ define view ZSM_I_PoCrossJoin
 
 ### Inner Join
 
-> The inner join is a join operation that produces the result of the intersection of two tables.
+> The inner join returns only the row combinations of the two data sources for which the ON condition is true.
 
 ```abap
 @AbapCatalog.sqlViewName: 'ZSM_SQ_POINNER'
@@ -61,7 +61,7 @@ Only rows that have a match in **both** `ekko` (PO header) and `ekpo` (PO item) 
 
 ### Left Outer Join
 
-> The left outer join is a join operation that produces the result of the intersection of two tables, plus all the rows from the left table that do not have a match in the right table.
+> The left outer join returns the matching row combinations, plus every row of the left data source that has no match on the right; the right-hand fields of those rows are null.
 
 ```abap
 @AbapCatalog.sqlViewName: 'ZSM_SQ_POLEFT'
@@ -121,7 +121,7 @@ define view ZSM_I_StockCoalesce
 
 ### Right Outer Join
 
-> The right outer join is a join operation that produces the result of the intersection of two tables, plus all the rows from the right table that do not have a match in the left table.
+> The right outer join returns the matching row combinations, plus every row of the right data source that has no match on the left; the left-hand fields of those rows are null.
 
 ```abap
 @AbapCatalog.sqlViewName: 'ZSM_SQ_PORIGHT'
