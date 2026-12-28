@@ -105,6 +105,7 @@ define view ZSM_I_UnionFiltered
 
 ```abap
 @AbapCatalog.viewEnhancementCategory: [#NONE]
+// test data only; no role restricts it
 @AccessControl.authorizationCheck: #NOT_REQUIRED
 @EndUserText.label: 'Union of two sources'
 @Metadata.ignorePropagatedAnnotations: true
@@ -113,7 +114,7 @@ define view entity ZSM_I_SourceUnion
   as select from zsm_t_unionsrc1
 {
   key id      as Id,
-  key 'SRC1'  as SourceType,
+  key abap.char'SRC1' as SourceType,
       column1 as Column1
 }
 
@@ -121,7 +122,7 @@ union all
   select from zsm_t_unionsrc2
 {
   key id      as Id,
-  key 'SRC2'  as SourceType,
+  key abap.char'SRC2' as SourceType,
       column1 as Column1
 }
 ```
@@ -133,7 +134,7 @@ The ABAP Keyword Documentation sets these rules for a union in a view entity ([U
 - The key elements must match in every branch. The literal `SourceType` is part of the key here, so the same `Id` in both tables still gives two distinct rows.
 - Element annotations are allowed only in the first branch.
 
-> 📝 **Activation record.** This view entity was activated in Standard ABAP and in ABAP for Cloud Development, on the test tables `zsm_t_unionsrc1` and `zsm_t_unionsrc2`. The active source was read back and matched on both systems.
+> 📝 **Activation record.** This view entity was activated in Standard ABAP and in ABAP for Cloud Development, on the test tables `zsm_t_unionsrc1` and `zsm_t_unionsrc2`. The active source was read back and matched on both systems. After its literals were typed (CDS Rule 5.2), it was activated again in both systems on recreated test tables, and the active source was read back and matched.
 
 ## INTERSECT and EXCEPT
 
