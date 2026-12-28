@@ -10,7 +10,7 @@ To perform date calculations (due dates, aging, validity checks) directly in the
 
 ## When should it be used?
 
-Use these whenever a field is *derived* from one or more dates — due dates, day counts, calendar lookups. For actual **factory calendar / working day** logic (skipping weekends and holidays), see the table function example in [07-Query-and-Reporting/Query.md](../07-Query-and-Reporting/Query.md) and [Function.md](Function.md).
+Use these whenever a field is *derived* from one or more dates — due dates, day counts, calendar lookups. For actual **factory calendar / working day** logic (skipping weekends and holidays), see the table function example in [Function.md](Function.md).
 
 ## Examples (original notes, with output annotated)
 
