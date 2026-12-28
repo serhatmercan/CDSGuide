@@ -56,4 +56,6 @@ Each chapter follows the same structure:
 6. **SAP best practices**
 7. **Interview notes**
 
+The topics the guide does not teach yet are listed under "Not covered yet" in the scope note of [README.md](../README.md).
+
 Continue to [02-CDS-Basics](../02-CDS-Basics/Main.md) to write your first CDS view.
