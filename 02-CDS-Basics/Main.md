@@ -69,6 +69,7 @@ define view ZSM_I_MaterialTemplate
 
 ```abap
 @AbapCatalog.viewEnhancementCategory: [#NONE]
+// test data only; no role restricts it
 @AccessControl.authorizationCheck: #NOT_REQUIRED
 @EndUserText.label: 'Material'
 
