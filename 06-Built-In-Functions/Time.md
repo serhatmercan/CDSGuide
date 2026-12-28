@@ -43,7 +43,7 @@ end as ConvertedDocumentTime
 
 > 📝 **`tims_to_timn` is a type conversion, not a formatter.** It moves a value from the ABAP `TIMS` representation (a six-character `HHMMSS` field) to the `TIMN` type, which maps to the database's native time type. Its second parameter is `on_error` — the same error-handling concept used by the date functions in [Date.md](Date.md) — not a display mode.
 
-> 📝 CDS has no dedicated function for the current time of day, but it can be derived: `tstmp_current_utctimestamp()` returns the current UTC timestamp, and `tstmp_to_tims()` returns the time of a timestamp in a time zone, for example the one from `abap_system_timezone()` ([Conversion.md](Conversion.md)). Nesting the two was not activated for this guide, so verify it in your system. The other way is a parameter annotated with `@Environment.systemField: #SYSTEM_TIME`, which ABAP SQL fills with the system time (CDS Rule 6.2); that can differ from the time in the time zone you pass to `tstmp_to_tims()`.
+> 📝 CDS has no dedicated function for the current time of day, but it can be derived: `tstmp_current_utctimestamp()` returns the current UTC timestamp, and `tstmp_to_tims()` returns the time of a timestamp in a time zone, for example the one from `abap_system_timezone()` ([Conversion.md](Conversion.md)). The second view of the [activated example](#activated-example) nests them. The other way is a parameter annotated with `@Environment.systemField: #SYSTEM_TIME`, which ABAP SQL fills with the system time (CDS Rule 6.2); that can differ from the time in the time zone you pass to `tstmp_to_tims()`.
 
 ## Explaining the Pattern
 
@@ -77,6 +77,31 @@ define view entity ZSM_I_DocumentTime
 ```
 
 > 📝 **Activation record.** This view entity was activated in Standard ABAP and in ABAP for Cloud Development, on the test table `zsm_t_funcdemo` (field `doc_time` of type TIMS). The active source was read back and matched on both systems. The table holds no data, so the conversions were not run.
+
+The current time of day, derived from the current UTC timestamp in the system time zone:
+
+```abap
+@AbapCatalog.viewEnhancementCategory: [#NONE]
+// test data only; no role restricts it
+@AccessControl.authorizationCheck: #NOT_REQUIRED
+@EndUserText.label: 'Current time of day'
+
+define view entity ZSM_I_CurrentTime
+  as select from zsm_t_funcdemo
+{
+  key doc_id  as DocumentId,
+  key item_no as ItemNo,
+
+      tstmp_to_tims( tstmp_current_utctimestamp(),
+                     // no system time zone: null, which makes the time null too
+                     abap_system_timezone( $session.client, 'NULL' ),
+                     $session.client,
+                     // an invalid timestamp gives no time; the consumer shows it empty
+                     'NULL' )   as CurrentTime
+}
+```
+
+> 📝 **Activation record.** This view entity was activated in Standard ABAP and in ABAP for Cloud Development, on the test table `zsm_t_funcdemo`, and passed the syntax check without messages. The active source was read back and matched on both systems. Nothing was read, so no time was produced.
 
 ## Common Mistakes
 
