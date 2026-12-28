@@ -487,13 +487,13 @@ In the example, the guard returns null when the quantity is initial. Whether the
 @Semantics.amount.currencyCode: 'Currency'
 cast( case when quantity is not initial
            then division( cast( net_amount as abap.dec( 15, 2 ) ),
-                          cast( quantity   as abap.dec( 13, 3 ) ), 2 )
+                          cast( quantity   as abap.dec( 13, 3 ) ), abap.int1'2' )
            else null
       end as abap.curr( 15, 2 ) ) as NetPricePerUnit,
 currency as Currency
 ```
 
-A full view entity with this element list, on a test table, activated in Standard ABAP and ABAP for Cloud Development.
+A full view entity with this element list, on a test table, activated in Standard ABAP and ABAP for Cloud Development, at that time with the untyped scale `2`. The typed scale `abap.int1'2'` shown here activated in both systems in the view entity of [06-Built-In-Functions/Math.md](../06-Built-In-Functions/Math.md); `abap.int4'2'` was rejected there, because the scale must be of type `INT1`.
 
 ---
 
