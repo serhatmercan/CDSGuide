@@ -2,7 +2,7 @@
 
 One line per rule. Cite rules by number (CDS Rule 3.1). Apply them to new and changed CDS sources: data definitions, access controls, metadata extensions and service definitions. ABAP code follows ABAPGuide's rules.
 
-Generated from `docs/CDS-Development-Rules.md` and the "Chapter Reference" table of `README.md` of CDSGuide (https://github.com/serhatmercan/CDSGuide) by `tools/build_compact_rules.py`; do not edit by hand. The rules document holds the binding text and the reasons, the chapters the examples. "(verify)" marks a rule with a statement that is not yet confirmed.
+Generated from `docs/CDS-Development-Rules.md` and the "Chapter Reference" table of `README.md` of CDSGuide (https://github.com/serhatmercan/CDSGuide) by `tools/build_compact_rules.py`; do not edit by hand. The rules document holds the binding text and the reasons, the chapters the examples. "(verify)" marks a rule with a statement that is not yet confirmed. Not covered yet: see the README Scope note.
 
 Generations: the guide covers DDIC-based `define view` and `define view entity`; view entities are the default for new work.
 
