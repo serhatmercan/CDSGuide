@@ -56,7 +56,7 @@ define role ZSM_I_MaterialInPieces
 
 | Element | Meaning |
 |---|---|
-| `@AccessControl.authorizationCheck: #CHECK` | On the **view**, declares that this entity is meant to be access-controlled: an assigned DCL role is evaluated on every read, and a missing role raises a syntax check warning (see the modes below). |
+| `@AccessControl.authorizationCheck: #CHECK` | On the **view**, declares that this entity is meant to be access-controlled: a DCL role defined for it is evaluated on every read, and a missing role raises a syntax check warning (see the modes below). |
 | `define role <name> { ... }` | Declares a **DCL source** — a named access-control artifact. |
 | `@MappingRole: true` | Assigns the role to every user implicitly; it is mandatory before `define role`. A CDS role is never assigned to individual users ([DEFINE ROLE](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_f1_define_role.htm)). |
 | `grant select on <view> where <condition>;` | The actual restriction — every ABAP SQL read of `ZSM_I_MaterialInPieces` is implicitly filtered by `meins = 'ST'`, for every user. |
@@ -69,7 +69,7 @@ define role ZSM_I_MaterialInPieces
 
 | Mode | Meaning |
 |---|---|
-| `#CHECK` | Access control is evaluated on read **if a DCL role is assigned** to the entity. If **no** role exists, there is **no check and no protection** — the development tooling raises a syntax check *warning*, but the read still returns all rows. |
+| `#CHECK` | Access control is evaluated on read **if a DCL role exists** for the entity. If **no** role exists, there is **no check and no protection** — the development tooling raises a syntax check *warning*, but the read still returns all rows. |
 | `#NOT_REQUIRED` | Runtime behaviour is the **same as `#CHECK`** — a role is evaluated if one exists, and nothing is enforced if none does. The difference is design-time only: no syntax check warning is issued for the missing role. Used on low-level interface views deliberately left unchecked. |
 | `#NOT_ALLOWED` | CDS access control is **switched off** for this entity. Any DCL role defined for it is **ignored at runtime**, and defining one produces a syntax check warning in the DCL source. Intended for entities whose data should not be subject to user-related CDS restrictions — for example technical or framework data. |
 | `#MANDATORY` | A role must exist. Without one, ABAP SQL access ends in a runtime error instead of returning all rows (CDS Rule 8.2). |
