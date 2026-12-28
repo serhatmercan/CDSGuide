@@ -123,7 +123,7 @@ This guide names CDS objects by the object naming table of ABAPGuide Rule 2.6 (C
 - **Q: What's the difference between a CDS view and a classic database view (`SE11` view)?**
   A: A CDS view is defined in ABAP-managed DDL source, supports associations, annotations, and can be consumed by OData/RAP. For a DDIC-based view, the generated DDIC view is only an artifact; a view entity has none.
 - **Q: Is a CDS view a physical table?**
-  A: No — it stores no data of its own; each read fetches the data from the underlying tables. If table buffering is switched on for the view, a read can be served from the table buffer on the application server instead, which is a copy of the table data, not a second store (see [04-CDS-Annotations/Annotation-Global.md](../04-CDS-Annotations/Annotation-Global.md)).
+  A: No — it stores no data of its own; each read fetches the data from the underlying tables. A buffer on the application server can serve a read instead: table buffering (`@AbapCatalog.buffering`) for a DDIC-based view, a CDS entity buffer (`define view entity buffer`) for a view entity. Either holds a copy of the data, not a second store (see [04-CDS-Annotations/Annotation-Global.md](../04-CDS-Annotations/Annotation-Global.md)).
 
 ## Related Chapters
 
