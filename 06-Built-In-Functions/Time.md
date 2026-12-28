@@ -43,7 +43,7 @@ end as ConvertedDocumentTime
 
 > 📝 **`tims_to_timn` is a type conversion, not a formatter.** It moves a value from the ABAP `TIMS` representation (a six-character `HHMMSS` field) to the `TIMN` type, which maps to the database's native time type. Its second parameter is `on_error` — the same error-handling concept used by the date functions in [Date.md](Date.md) — not a display mode.
 
-> 📝 CDS has no function for the current time of day. Where a view needs it, pass it as a parameter annotated with `@Environment.systemField: #SYSTEM_TIME`, which ABAP SQL fills (CDS Rule 6.2).
+> 📝 CDS has no dedicated function for the current time of day, but it can be derived: `tstmp_current_utctimestamp()` returns the current UTC timestamp, and `tstmp_to_tims()` returns the time of a timestamp in a time zone, for example the one from `abap_system_timezone()` ([Conversion.md](Conversion.md)). Nesting the two was not activated for this guide, so verify it in your system. The other way is a parameter annotated with `@Environment.systemField: #SYSTEM_TIME`, which ABAP SQL fills with the system time (CDS Rule 6.2); that can differ from the time in the time zone you pass to `tstmp_to_tims()`.
 
 ## Explaining the Pattern
 
@@ -99,7 +99,7 @@ define view entity ZSM_I_DocumentTime
 - **Q: Why would a CDS view need to validate a time field before using it?**
   A: Legacy or interface data sometimes stores sentinel values (like `999999`) instead of a real time to indicate "not recorded" — using them directly in time arithmetic can produce invalid or misleading results, so `tims_is_valid()` is checked first.
 - **Q: How do you get the current time of day into a CDS view?**
-  A: Through a parameter with `@Environment.systemField: #SYSTEM_TIME`; CDS has no built-in function for it.
+  A: Either derive it with `tstmp_to_tims( tstmp_current_utctimestamp(), … )` in a chosen time zone, or pass it as a parameter with `@Environment.systemField: #SYSTEM_TIME`, which ABAP SQL fills with the system time. CDS has no dedicated function that returns it directly.
 
 ## Related Chapters
 
