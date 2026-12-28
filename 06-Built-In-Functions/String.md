@@ -133,11 +133,11 @@ define view entity ZSM_I_TextFormat
   key item_no                                             as ItemNo,
 
       concat( concat( text1, abap.char',' ), text2 )      as JoinedWithComma,
-      concat_with_space( text1, text2, 1 )                as JoinedWithSpace,
-      left( text1, 2 )                                    as FirstTwo,
-      right( text1, 2 )                                   as LastTwo,
-      lpad( text1, 10, abap.char'0' )                     as LeftPadded,
-      rpad( text2, 10, abap.char'0' )                     as RightPadded,
+      concat_with_space( text1, text2, abap.int4'1' )     as JoinedWithSpace,
+      left( text1, abap.int4'2' )                         as FirstTwo,
+      right( text1, abap.int4'2' )                        as LastTwo,
+      lpad( text1, abap.int4'10', abap.char'0' )          as LeftPadded,
+      rpad( text2, abap.int4'10', abap.char'0' )          as RightPadded,
       lower( text2 )                                      as LowerText,
       upper( text1 )                                      as UpperText,
       instr( text1, abap.char'a' )                        as PositionOfA,
@@ -145,13 +145,13 @@ define view entity ZSM_I_TextFormat
       ltrim( text1, abap.char'E' )                        as WithoutLeadingE,
       rtrim( text2, abap.char'e' )                        as WithoutTrailingE,
       replace( text1, abap.char'a', abap.char'o' )        as Replaced,
-      substring( text1, 2, 3 )                            as MiddlePart
+      substring( text1, abap.int4'2', abap.int4'3' )      as MiddlePart
 }
 ```
 
-Typed character literals were accepted in every literal position, including the ones that must be literals (`instr`, `lpad`, `rpad`, `ltrim`, `rtrim`). The numeric arguments of `concat_with_space`, `lpad` and `rpad` stay plain numbers here.
+Typed literals were accepted in every literal position: character literals, including the ones that must be literals (`instr`, `lpad`, `rpad`, `ltrim`, `rtrim`), and integer literals for the lengths and positions of `concat_with_space`, `left`, `right`, `lpad`, `rpad` and `substring`.
 
-> 📝 **Activation record.** This view entity was activated in Standard ABAP and in ABAP for Cloud Development, on the test table `zsm_t_funcdemo` (fields `text1` and `text2`, CHAR 20). The active source was read back and matched on both systems. The table holds no data, so the results in the comments above were not produced by a run.
+> 📝 **Activation record.** This view entity was activated in Standard ABAP and in ABAP for Cloud Development, on the test table `zsm_t_funcdemo` (fields `text1` and `text2`, CHAR 20). The active source was read back and matched on both systems. The table holds no data, so the results in the comments above were not produced by a run. After its literals were typed (CDS Rule 5.2), it was activated again in both systems on recreated test tables, and the active source was read back and matched.
 
 ## Common Mistakes
 
