@@ -94,12 +94,14 @@ According to the ABAP Keyword Documentation ([numeric functions](https://help.sa
 ```abap
 // the divisor can be 0: return null instead of dividing
 case when total <> abap.int4'0'
-     then division( pieces, total, 2 )
+     then division( pieces, total, abap.int1'2' )
      else null
 end as PieceShare
 ```
 
 Divide integers and decimal numbers with `division` and keep 0 out of every divisor (CDS Rule 5.7). The documentation forbids 0 as the divisor of `div` and of the operator `/` but does not describe what happens at runtime. The `CASE` above never divides by 0, and its `else null` says that "no share" is intended (CDS Rule 5.3). Amounts and quantities are cast to DEC before they are divided (CDS Rule 5.7).
+
+> 📝 The scale of `division` is an INT1 literal. In activation tests in Standard ABAP, `abap.int1'2'` activated, while `abap.int4'2'` failed with `Function DIVISION: Type INT4 of Parameter 3 not supported ( INT1 )`.
 
 ## Real Business Example — Aggregated Min/Max with a Condition
 
@@ -138,7 +140,7 @@ define view entity ZSM_I_MeasureMath
 
       // the divisor can be 0: return null instead of dividing
       case when total <> abap.int4'0'
-           then division( pieces, total, 2 )
+           then division( pieces, total, abap.int1'2' )
            else null
       end                                               as PieceShare
 }
@@ -168,7 +170,7 @@ define view entity ZSM_I_FirstValidTo
 group by doc_id
 ```
 
-> 📝 **Activation record.** Both view entities were activated in Standard ABAP and in ABAP for Cloud Development, on the test table `zsm_t_funcdemo` (`measure` DEC(13,3), `pieces` and `total` INT4, `category` CHAR 4, `valid_to` DATS). The active sources were read back and matched on both systems. `div` accepted a DEC argument with decimal places. The table holds no data, so the results in the comments above were not produced by a run. After its literals were typed (CDS Rule 5.2), `ZSM_I_MeasureMath` was activated again in both systems on a recreated test table, and the active source was read back and matched.
+> 📝 **Activation record.** Both view entities were activated in Standard ABAP and in ABAP for Cloud Development, on the test table `zsm_t_funcdemo` (`measure` DEC(13,3), `pieces` and `total` INT4, `category` CHAR 4, `valid_to` DATS). The active sources were read back and matched on both systems. `div` accepted a DEC argument with decimal places. The table holds no data, so the results in the comments above were not produced by a run. After its literals were typed (CDS Rule 5.2), `ZSM_I_MeasureMath` was activated again in both systems on a recreated test table, and the active source was read back and matched. The same holds for the version with the typed scale `abap.int1'2'` in `division`, which passed the syntax check without messages in both systems.
 
 ## Common Mistakes
 
