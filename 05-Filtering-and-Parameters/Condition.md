@@ -106,6 +106,7 @@ The day-of-week, sign-flip and status expressions in one view entity, on a test 
 
 ```abap
 @AbapCatalog.viewEnhancementCategory: [#NONE]
+// test data only; no role restricts it
 @AccessControl.authorizationCheck: #NOT_REQUIRED
 @EndUserText.label: 'Material movement'
 
@@ -117,31 +118,31 @@ define view entity ZSM_I_MaterialMovement
       due_date as DueDate,
 
       // 2024-12-30 is a Monday; due dates before it give a negative remainder
-      case mod( dats_days_between( cast( '20241230' as abap.dats ), $projection.DueDate ), 7 )
-        when 0 then 'Monday'
-        when 1 then 'Tuesday'
-        when 2 then 'Wednesday'
-        when 3 then 'Thursday'
-        when 4 then 'Friday'
-        when 5 then 'Saturday'
-        when 6 then 'Sunday'
+      case mod( dats_days_between( abap.dats'20241230', $projection.DueDate ), abap.int4'7' )
+        when abap.int4'0' then abap.char'Monday'
+        when abap.int4'1' then abap.char'Tuesday'
+        when abap.int4'2' then abap.char'Wednesday'
+        when abap.int4'3' then abap.char'Thursday'
+        when abap.int4'4' then abap.char'Friday'
+        when abap.int4'5' then abap.char'Saturday'
+        when abap.int4'6' then abap.char'Sunday'
         else null
       end      as DayOfWeek,
 
       @Semantics.quantity.unitOfMeasure: 'Unit'
       case debit_credit
-        when 'H' then - quantity
-        when 'S' then quantity
+        when abap.char'H' then - quantity
+        when abap.char'S' then quantity
         else null
       end      as SignedQuantity,
       unit     as Unit,
 
       case billing_status
-        when 'P' then 'Paid'
-        when ' ' then
+        when abap.char'P' then abap.char'Paid'
+        when abap.char' ' then
           case delivery_status
-            when 'D' then 'Delivered'
-            when ' ' then 'Open'
+            when abap.char'D' then abap.char'Delivered'
+            when abap.char' ' then abap.char'Open'
             else delivery_status
           end
         else billing_status
@@ -149,7 +150,7 @@ define view entity ZSM_I_MaterialMovement
 }
 ```
 
-> 📝 **Activation record.** This view entity was activated in Standard ABAP and in ABAP for Cloud Development, on the test table `zsm_t_matmove`. The active source was read back and matched on both systems. The weekday mapping was checked against the calendar, not against data: the test table holds no rows.
+> 📝 **Activation record.** This view entity was activated in Standard ABAP and in ABAP for Cloud Development, on the test table `zsm_t_matmove`. The active source was read back and matched on both systems. The weekday mapping was checked against the calendar, not against data: the test table holds no rows. After its literals were typed (CDS Rule 5.2), it was activated again in both systems on recreated test tables, and the active source was read back and matched.
 
 ## Common Mistakes
 
