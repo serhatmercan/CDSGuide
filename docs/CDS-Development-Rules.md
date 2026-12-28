@@ -91,7 +91,9 @@ Table functions are also available in ABAP for Cloud Development, with different
 
 - must set `@ClientHandling.algorithm: #SESSION_VARIABLE`;
 - must not have a parameter of type `CLNT`;
-- reads the session's client in its AMDP method, as the test did with `WHERE client = SESSION_CONTEXT( 'CDS_CLIENT' )`. Whether the filter is needed or applied automatically was not tested **[verify]**.
+- reads the session's client in its AMDP method, as the test did with `WHERE client = SESSION_CONTEXT( 'CDS_CLIENT' )`. Whether the filter is needed or applied automatically in ABAP for Cloud Development was not tested **[verify]**.
+
+For Standard ABAP the documentation settles it: when ABAP SQL reads a client-dependent table function without the obsolete `CLIENT SPECIFIED`, only the rows of the current client (or of the client named in `USING CLIENT`) are selected implicitly from the function's result ([client handling](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_func_client_handling.htm)). The same page recommends restricting the function's result to the required client for performance reasons. So in Standard ABAP the client filter in the AMDP method is a performance measure, not a correctness one.
 
 The [annotation definitions](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_annotations_abap_ddla.htm) list `@ClientHandling.algorithm` with the values `#NONE`, `#AUTOMATED` and `#SESSION_VARIABLE`, without explaining them. On a table function, the syntax check permits only `#SESSION_VARIABLE` and `#NONE` (`Permitted values for @ClientHandling.algorithm are #SESSION_VARIABLE and #NONE`, activation test in Standard ABAP). The [client handling](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_func_client_handling.htm) page reads `session_context('CDS_CLIENT')` in its AMDP example. The first two requirements are the syntax check messages of an activation test in ABAP for Cloud Development; a table function written this way activated there.
 
