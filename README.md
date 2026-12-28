@@ -12,6 +12,21 @@ A structured, example-driven engineering reference for **SAP ABAP Core Data Serv
 
 > **Scope.** This is a practical engineering reference maintained from accumulated SAP development notes and examples — not official SAP documentation. Examples span different SAP releases and both CDS generations; where that matters, the chapter says so. Code blocks are labelled as complete examples, partial snippets, or conceptual catalogues. For anything release-sensitive, verify against the [ABAP Keyword Documentation](https://help.sap.com/doc/abapdocu_latest_index_htm/latest/en-US/index.htm) for your target system.
 
+> **Not covered yet.** These topics are planned, not forgotten; the guide does not teach them today:
+>
+> - CDS hierarchies (`define hierarchy`)
+> - analytics: cubes, dimensions and analytical queries
+> - CDS simple types and enumerated types
+> - CDS scalar functions
+> - custom and abstract entities in depth
+> - the DDL side of projection views in depth (provider contracts, redirected associations)
+> - access control in depth: aspects, inheriting conditions, `BYPASS WHEN`, access policies
+> - metadata extension layers and variants
+> - an activated CDS entity buffer example
+> - performance analysis beyond ST05
+>
+> ABAP SQL belongs to [ABAPGuide](https://github.com/serhatmercan/ABAPGuide) and OData V2 to [GWGuide](https://github.com/serhatmercan/GWGuide). RAP behaviour and SQLScript beyond table functions are outside this guide, and no sibling guide covers them yet; the [CDS-Cookbook](https://github.com/serhatmercan/CDS-Cookbook) has AMDP patterns.
+
 ---
 
 ## Highlights
