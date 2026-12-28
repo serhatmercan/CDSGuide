@@ -132,9 +132,9 @@ define view entity ZSM_I_MeasureMath
       abs( measure )                                    as MeasureAbs,
       ceil( measure )                                   as MeasureCeil,
       floor( measure )                                  as MeasureFloor,
-      round( measure, 1 )                               as MeasureRounded,
+      round( measure, abap.int4'1' )                    as MeasureRounded,
       div( measure, abap.int4'5' )                      as MeasureDivFive,
-      mod( cast( ceil( measure ) as abap.int4 ), 5 )    as CeilRemainder,
+      mod( cast( ceil( measure ) as abap.int4 ), abap.int4'5' ) as CeilRemainder,
 
       // the divisor can be 0: return null instead of dividing
       case when total <> abap.int4'0'
@@ -168,7 +168,7 @@ define view entity ZSM_I_FirstValidTo
 group by doc_id
 ```
 
-> 📝 **Activation record.** Both view entities were activated in Standard ABAP and in ABAP for Cloud Development, on the test table `zsm_t_funcdemo` (`measure` DEC(13,3), `pieces` and `total` INT4, `category` CHAR 4, `valid_to` DATS). The active sources were read back and matched on both systems. `div` accepted a DEC argument with decimal places. The table holds no data, so the results in the comments above were not produced by a run.
+> 📝 **Activation record.** Both view entities were activated in Standard ABAP and in ABAP for Cloud Development, on the test table `zsm_t_funcdemo` (`measure` DEC(13,3), `pieces` and `total` INT4, `category` CHAR 4, `valid_to` DATS). The active sources were read back and matched on both systems. `div` accepted a DEC argument with decimal places. The table holds no data, so the results in the comments above were not produced by a run. After its literals were typed (CDS Rule 5.2), `ZSM_I_MeasureMath` was activated again in both systems on a recreated test table, and the active source was read back and matched.
 
 ## Common Mistakes
 
