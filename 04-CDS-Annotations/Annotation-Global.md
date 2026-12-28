@@ -166,7 +166,7 @@ Apply global annotations whenever the *view as a whole* needs a behavior or piec
 | `@Metadata.allowExtensions` | Allows **metadata extensions** (`annotate entity`) for this entity (CDS Rule 3.6). It has nothing to do with [`extend view`](../03-Data-Modeling/Extend.md). |
 | `@ObjectModel.createEnabled` / `updateEnabled` / `deleteEnabled` | Transactional capability flags evaluated by **SADL / BOPF** in the classic ABAP Programming Model for SAP Fiori. They are *not* how RAP declares capabilities — see the programming-model note below. |
 | `@ObjectModel.usageType` | Declares the expected size and service quality — `sizeCategory` (expected number of rows the read scans), `serviceQuality` (performance class), `dataClass` (kind of data) (CDS Rule 11.3). |
-| `@ObjectModel.query.implementedBy` | The ABAP class that implements the read, for example a query provider. Mandatory for a **custom entity**; optional in other entities except abstract entities ([entity annotations](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_f1_entity_annotations.htm)). |
+| `@ObjectModel.query.implementedBy` | The ABAP class that implements the read, for example a query provider. Mandatory for a **custom entity** when working in ABAP Cloud; optional in other environments and in other entities, and not supported in abstract entities ([entity annotations](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_f1_entity_annotations.htm)). |
 | `@OData.publish` | Auto-generates and exposes an OData service for this view (classic Gateway; see [08-OData-and-Consumption/OData.md](../08-OData-and-Consumption/OData.md)). Kept in existing views only; new services use a service definition and binding (CDS Rule 1.5). |
 | `@Search.searchable` | Enables the view for SAP Enterprise Search / Fiori search. |
 | `@UI.chart` / `headerInfo` / `presentationVariant` | UI metadata driving Fiori Elements list reports and analytical apps: chart definitions, object-page header, top-N presentation variants. Put them in a metadata extension (CDS Rule 3.6). |
@@ -227,7 +227,7 @@ Buffering for view entities is a separate mechanism: a **CDS entity buffer**, de
 ## Performance Considerations
 
 - **Buffering** is powerful but only appropriate for master/customizing data that rarely changes — never buffer transactional data.
-- `@Analytics.query: true` changes the execution path to the analytic engine, which behaves differently (and can be faster) for aggregation-heavy scenarios than a plain transactional read.
+- `@Analytics.query: true` is meant for the analytic engine. It is a framework-specific annotation, which the ABAP runtime does not evaluate ([entity annotations](https://help.sap.com/doc/abapdocu_758_index_htm/7.58/en-US/abencds_f1_entity_annotations.htm)), so an ABAP SQL read of the view runs exactly as it would without it; the annotation matters only to analytical consumers.
 - `@ObjectModel.usageType.serviceQuality` sets limits such as the number of tables a read may access; ATC can check them (CDS Rule 11.3).
 
 ## SAP Best Practices
@@ -240,7 +240,7 @@ Buffering for view entities is a separate mechanism: a **CDS entity buffer**, de
 ## Interview Notes
 
 - **Q: What is the difference between `@AccessControl.authorizationCheck: #CHECK` and `#NOT_REQUIRED`?**
-  A: Runtime behaviour is effectively the same — an assigned DCL role is evaluated, and nothing is enforced if no role exists. The difference is design-time: `#CHECK` raises a syntax check warning when the role is missing, `#NOT_REQUIRED` does not.
+  A: Runtime behaviour is effectively the same — a DCL role defined for the entity is evaluated, and nothing is enforced if no role exists. The difference is design-time: `#CHECK` raises a syntax check warning when the role is missing, `#NOT_REQUIRED` does not.
 - **Q: What does `@AbapCatalog.viewEnhancementCategory` control?**
   A: Which kind of `extend view` enhancement is allowed on this view (field list, union branch, or group-by change), or `#NONE` for none.
 - **Q: What does `@Metadata.allowExtensions` allow?**
