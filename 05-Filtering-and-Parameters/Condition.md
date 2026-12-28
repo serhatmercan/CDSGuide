@@ -118,16 +118,18 @@ define view entity ZSM_I_MaterialMovement
       due_date as DueDate,
 
       // 2024-12-30 is a Monday; due dates before it give a negative remainder
-      case mod( dats_days_between( abap.dats'20241230', $projection.DueDate ), abap.int4'7' )
-        when abap.int4'0' then abap.char'Monday'
-        when abap.int4'1' then abap.char'Tuesday'
-        when abap.int4'2' then abap.char'Wednesday'
-        when abap.int4'3' then abap.char'Thursday'
-        when abap.int4'4' then abap.char'Friday'
-        when abap.int4'5' then abap.char'Saturday'
-        when abap.int4'6' then abap.char'Sunday'
-        else null
-      end      as DayOfWeek,
+      // the cast fixes the length at 9, the longest name, whatever length the CASE gets
+      cast(
+        case mod( dats_days_between( abap.dats'20241230', $projection.DueDate ), abap.int4'7' )
+          when abap.int4'0' then abap.char'Monday'
+          when abap.int4'1' then abap.char'Tuesday'
+          when abap.int4'2' then abap.char'Wednesday'
+          when abap.int4'3' then abap.char'Thursday'
+          when abap.int4'4' then abap.char'Friday'
+          when abap.int4'5' then abap.char'Saturday'
+          when abap.int4'6' then abap.char'Sunday'
+          else null
+        end as abap.char( 9 ) ) as DayOfWeek,
 
       @Semantics.quantity.unitOfMeasure: 'Unit'
       case debit_credit
@@ -150,7 +152,9 @@ define view entity ZSM_I_MaterialMovement
 }
 ```
 
-> 📝 **Activation record.** This view entity was activated in Standard ABAP and in ABAP for Cloud Development, on the test table `zsm_t_matmove`. The active source was read back and matched on both systems. The weekday mapping was checked against the calendar, not against data: the test table holds no rows. After its literals were typed (CDS Rule 5.2), it was activated again in both systems on recreated test tables, and the active source was read back and matched.
+The `cast` to `abap.char( 9 )` makes the length of `DayOfWeek` explicit, because the ABAP Keyword Documentation checked does not say how long a `CASE` result is when its character branches have different lengths, here 6 to 9 characters.
+
+> 📝 **Activation record.** This view entity was activated in Standard ABAP and in ABAP for Cloud Development, on the test table `zsm_t_matmove`. The active source was read back and matched on both systems. The weekday mapping was checked against the calendar, not against data: the test table holds no rows. After its literals were typed (CDS Rule 5.2), it was activated again in both systems on recreated test tables, and the active source was read back and matched. The same holds for the version with the `cast` around the weekday `CASE`, which passed the syntax check without messages in both systems.
 
 ## Common Mistakes
 
