@@ -75,6 +75,7 @@ where meins  = $parameters.P_BaseUnit
 
 ```abap
 @AbapCatalog.viewEnhancementCategory: [#NONE]
+// test data only; no role restricts it
 @AccessControl.authorizationCheck: #NOT_REQUIRED
 @EndUserText.label: 'Materials by base unit'
 
@@ -150,6 +151,7 @@ The same pass-through, activated on `ZSM_I_MaterialByUnit`:
 
 ```abap
 @AbapCatalog.viewEnhancementCategory: [#NONE]
+// test data only; no role restricts it
 @AccessControl.authorizationCheck: #NOT_REQUIRED
 @EndUserText.label: 'Materials by base unit'
 
@@ -169,13 +171,14 @@ define view entity ZSM_C_MaterialByUnit
 
 ```abap
 @AbapCatalog.viewEnhancementCategory: [#NONE]
+// test data only; no role restricts it
 @AccessControl.authorizationCheck: #NOT_REQUIRED
 @EndUserText.label: 'Material with volume unit'
 
 define view entity ZSM_I_MaterialVolumeUnit
   as select from ZSM_I_Material as Material
 
-    left outer join ZSM_I_MaterialByUnit( P_BaseUnit : 'M3' ) as ByVolume
+    left outer join ZSM_I_MaterialByUnit( P_BaseUnit : abap.unit'M3' ) as ByVolume
       on ByVolume.Material = Material.Material
 
 {
@@ -188,7 +191,7 @@ A parameterized view can be the **target of a join**, with its parameter values 
 
 > ⚠️ **Corrected from the original note.** The original note only fragmented this pattern ("Left Outer Join define root view entity..."). A first reconstruction selected from a view of one particular system without its parameters and joined a second such view with `p_meins : 'M3'`, although its parameters were `p_datab` and `p_datbi` — neither could activate. The example now joins `ZSM_I_MaterialByUnit` (above) to `ZSM_I_Material` from [02-CDS-Basics/Main.md](../02-CDS-Basics/Main.md), with a literal for its parameter.
 
-> 📝 **Activation record.** This view entity was activated in Standard ABAP and in ABAP for Cloud Development, on `ZSM_I_Material` and `ZSM_I_MaterialByUnit`. The active source was read back and matched on both systems.
+> 📝 **Activation record.** This view entity was activated in Standard ABAP and in ABAP for Cloud Development, on `ZSM_I_Material` and `ZSM_I_MaterialByUnit`. The active source was read back and matched on both systems. After the parameter literal was typed as `abap.unit'M3'` (CDS Rule 5.2), the three view entities of this page were activated again in both systems on a recreated test table, and their active sources were read back and matched.
 
 ## Common Mistakes
 
