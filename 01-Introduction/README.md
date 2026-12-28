@@ -4,10 +4,12 @@
 
 **Core Data Services (CDS)** is SAP's modern, database-independent way of defining data models directly on top of database tables. Instead of writing complex `SELECT` logic inside ABAP reports, you define **views** in a declarative language (similar to SQL, but richer) that are pushed down and executed **inside the database** (typically SAP HANA).
 
-A CDS view is defined using **DDL (Data Definition Language)** source code and, once activated, generates:
+A CDS view is defined using **DDL (Data Definition Language)** source code and, once activated, provides:
 
-- A **database view** (visible in `SE11`)
-- An **ABAP Dictionary structure/entity** you can use in `SELECT` statements, RAP applications, OData services, and analytics.
+- An **ABAP Dictionary entity** you can use in `SELECT` statements, RAP applications, OData services, and analytics.
+- A view on the database that the system creates and manages for you.
+
+Only the older DDIC-based views (`define view`) also generate a separate DDIC view, visible in `SE11` under the name in `@AbapCatalog.sqlViewName`. A view entity (`define view entity`), the recommended form, has no such second object; see [02-CDS-Basics/Classic-vs-Modern.md](../02-CDS-Basics/Classic-vs-Modern.md).
 
 ## Why is CDS used?
 
@@ -23,7 +25,7 @@ A CDS view is defined using **DDL (Data Definition Language)** source code and, 
 - 🚀 **Performance** — computation happens close to the data (HANA push-down), reducing data transfer between DB and application server.
 - 🧩 **Reusability** — views can be built on top of other views/associations instead of duplicating joins.
 - 🎨 **Single source of metadata** — UI, OData, and analytical annotations live with the data model.
-- 🔐 **Centralized security** — access control views (DCL) decouple authorization logic from view logic.
+- 🔐 **Centralized security** — CDS roles, written in DCL (Data Control Language), decouple authorization logic from view logic.
 
 ## When should CDS be used?
 
