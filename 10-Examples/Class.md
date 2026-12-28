@@ -201,7 +201,7 @@ ENDCLASS.
 
 A smaller exit on the test data of [07-Query-and-Reporting/Query.md](../07-Query-and-Reporting/Query.md): the total of each sales document as text, formatted with the decimals of its currency. Formatting by currency is ABAP's job, not SQL's, so this is a value the database cannot compute (CDS Rule 11.5).
 
-A projection view must belong to a business object, so the virtual element sits in a projection on a root view entity:
+The example uses a transactional projection view (`provider contract transactional_query`). A transactional projection view must be part of a business object, so the virtual element sits in a projection on a root view entity:
 
 ```abap
 @AbapCatalog.viewEnhancementCategory: [#NONE]
