@@ -150,7 +150,7 @@ Corrections and improvements are welcome — particularly technical inaccuracies
 | [CDS-Cookbook](https://github.com/serhatmercan/CDS-Cookbook) | CDS and AMDP pattern library |
 | [GWGuide](https://github.com/serhatmercan/GWGuide) | SAP Gateway: SEGW and OData V2 |
 | [UIGuide](https://github.com/serhatmercan/UIGuide) | SAPUI5 and Fiori control and pattern reference |
-| [JSGuide](https://github.com/serhatmercan/JSGuide) | Plain JavaScript and browser APIs |
+| [JSGuide](https://github.com/serhatmercan/JSGuide) | JavaScript up to senior level: language, browser, Node.js, security, performance, testing |
 | [PYGuide](https://github.com/serhatmercan/PYGuide) | Python reference with verified outputs |
 
 ## Author
@@ -164,3 +164,5 @@ Corrections and improvements are welcome — particularly technical inaccuracies
 ## License
 
 [MIT](LICENSE).
+
+**Trademarks:** SAP, ABAP and other SAP products and services mentioned here are trademarks or registered trademarks of SAP SE or its affiliates in Germany and other countries. This is an independent project, not affiliated with or endorsed by SAP.
